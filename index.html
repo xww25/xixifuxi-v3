@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ec">
+<title>理科示例 · 占位 · v3 演示</title>
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf9; --card2:#fbf8f2; --line:rgba(31,27,22,.10); --line2:rgba(31,27,22,.18);
+  --ink:#1f1b16; --ink2:#564e44; --muted:#857b6e;
+  --accent:#4f5fd6; --accent-soft:rgba(79,95,214,.09); --accent-ink:#3a48b8;
+  --green:#1f6e4f; --green-soft:rgba(31,110,79,.10);
+  --red:#b3261e; --red-soft:rgba(179,38,30,.08);
+  --amber:#946200; --amber-soft:rgba(148,98,0,.10);
+  --ff:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px; --r-s:10px;
+  --shadow:0 1px 2px rgba(31,27,22,.04),0 6px 20px rgba(31,27,22,.05);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font-family:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(246,243,236,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.tb-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.01em;white-space:nowrap}
+.tb-brand i{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-family:var(--mono)}
+.tb-brand small{font-weight:400;color:var(--muted);font-size:12px;margin-left:2px}
+.seg{display:flex;background:rgba(31,27,22,.06);border-radius:999px;padding:3px;gap:2px;margin-left:auto}
+.seg button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-size:14px;color:var(--ink2);font-weight:500;line-height:1.5}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(31,27,22,.12)}
+.tb-prog{font-size:13px;color:var(--ink2);font-family:var(--mono);white-space:nowrap;min-width:92px;text-align:right}
+.tb-prog b{color:var(--ink)}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding:28px 20px 90px}
+.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;display:flex;flex-direction:column;gap:18px;padding-right:4px}
+.ring-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.ring-row{display:flex;align-items:center;gap:12px}
+.ring{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),rgba(31,27,22,.08) 0);display:grid;place-items:center;flex:none}
+.ring::before{content:"";grid-area:1/1;width:44px;height:44px;border-radius:50%;background:var(--card)}
+.ring b{grid-area:1/1;position:relative;font-family:var(--mono);font-size:13px;color:var(--ink)}
+.ring-meta{flex:1;min-width:0}
+.ring-meta b{display:block;font-size:14.5px;white-space:nowrap;line-height:1.4}
+.ring-meta>span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.due-row{margin-top:10px;font-size:12px;color:var(--ink2);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.due-row b{font-family:var(--mono);color:var(--ink)}
+.due-row .warn{color:var(--amber)}
+.ring-card .btn-reset{margin-top:12px;width:100%;height:32px;border-radius:var(--r-s);border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:12.5px}
+.ring-card .btn-reset:hover{background:var(--card2);color:var(--ink)}
+.toc{display:flex;flex-direction:column;gap:1px}
+.toc a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r-s);color:var(--ink2);text-decoration:none;font-size:13.5px;line-height:1.5}
+.toc a:hover{background:rgba(31,27,22,.05);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a .no{font-family:var(--mono);font-size:11px;color:var(--muted);width:30px;flex:none}
+.toc a.on .no{color:var(--accent-ink)}
+.toc a .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc a .c{font-family:var(--mono);font-size:11px;color:var(--muted);flex:none}
+.toc a.full .c{color:var(--green);font-weight:700}
+.side-foot{font-size:11.5px;color:var(--muted);line-height:1.7;padding:0 4px}
+.side-foot a{color:var(--ink2)}
+.main{min-width:0}
+.hero{padding-bottom:8px}
+.hero h1{font-size:34px;line-height:1.25;letter-spacing:-.01em;font-weight:800}
+.hero h1 span{font-weight:400;font-size:22px;color:var(--muted);margin-left:6px}
+.lede{margin-top:8px;font-size:14.5px;color:var(--ink2);max-width:640px}
+.filters{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.search{flex:1 1 240px;max-width:360px;height:40px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:14px;font-family:inherit}
+.search::placeholder{color:var(--muted)}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:992px;padding:6px 12px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--accent);margin:0}
+label.chk:has(input:checked){border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+label.chk.weak:has(input:checked){border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.result{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.chips{display:none;margin-top:14px;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.chips a .c{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chapter{margin-top:34px;scroll-margin-top:80px}
+.ch-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.ch-badge{font-family:var(--mono);font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);border-radius:7px;padding:2px 7px;line-height:1.6;flex:none}
+.ch-head h2{font-size:19px;font-weight:700;line-height:1.4;flex:1}
+.ch-prog{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.ch-bar{height:3px;border-radius:2px;background:rgba(31,27,22,.08);overflow:hidden;margin:8px 0 14px}
+.ch-bar i{display:block;height:100%;width:0;background:var(--green);border-radius:2px;transition:width .25s ease}
+.pts{display:flex;flex-direction:column;gap:10px}
+.pt{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 18px 15px 14px;box-shadow:var(--shadow);transition:border-color .15s ease,box-shadow .15s ease}
+.pt:hover{border-color:var(--line2)}
+.pt.done{border-color:rgba(31,110,79,.35);background:linear-gradient(0deg,rgba(31,110,79,.035),rgba(31,110,79,.035)),var(--card)}
+.dot{flex:none;width:24px;height:24px;margin-top:2px;padding:0;border-radius:50%;border:1.6px solid var(--line2);background:transparent;position:relative;transition:background .15s,border-color .15s;cursor:pointer}
+.dot:hover{border-color:var(--green)}
+.dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pt.done .dot{background:var(--green);border-color:var(--green)}
+.pt.done .dot::after{content:"";position:absolute;left:6.5px;top:5px;width:8px;height:4.5px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg)}
+.body{flex:1;min-width:0;position:relative}
+.pt-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pt h3{font-size:16px;font-weight:700;line-height:1.55}
+.star{font-size:12px;color:var(--red);letter-spacing:1px;font-weight:400;background:var(--red-soft);border-radius:6px;padding:1px 6px;line-height:1.5;white-space:nowrap;transform:translateY(-1px)}
+.ans{margin-top:4px;font-size:14.5px;line-height:1.78;color:var(--ink2)}
+.ans strong,.ans b{color:var(--ink);font-weight:600}
+.ans .txt{margin:0}
+.ans .txt+.txt{margin-top:4px}
+.ans .rows{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.ans .rows li{position:relative;padding-left:13px}
+.ans .rows li::before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+.ans .note{margin-top:8px;font-size:12.5px;line-height:1.65;color:var(--red);background:var(--red-soft);border-left:3px solid var(--red);padding:5px 9px;border-radius:0 5px 5px 0}
+.mask-hint{display:none}
+/* 遮挡模式 */
+body.mode-mask .pt{cursor:pointer}
+body.mode-mask .pt:not(.open) .ans{filter:blur(6px);opacity:.38;user-select:none;pointer-events:none}
+body.mode-mask .pt:not(.open) .mask-hint{display:inline-block;margin-top:8px;font-size:12px;color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:2px 8px}
+body.mode-mask .pt:not(.open){background:repeating-linear-gradient(135deg,var(--card),var(--card) 12px,var(--card2) 12px,var(--card2) 24px)}
+body.mode-mask .pt.open .ans{filter:none;opacity:1}
+/* 闪卡模式 */
+.flash{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:hidden}
+body.mode-card .flash{display:block}
+body.mode-card .topbar,body.mode-card .layout{display:none}
+.flash-in{max-width:680px;margin:0 auto;padding:16px 20px 20px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.flash-top{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.flash-top .sp{flex:1}
+.flash-top button{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-size:12.5px}
+.flash-top #fChap{font-family:var(--ff);color:var(--ink2)}
+.flash-bar{height:4px;border-radius:2px;background:rgba(31,27,22,.08);margin:12px 0 22px;overflow:hidden}
+.flash-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.fcard{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:30px 28px;cursor:pointer;position:relative;overscroll-behavior:contain}
+.fcard.flipped{justify-content:flex-start}
+.fcard.flipped .f-front h2{font-size:19px;color:var(--ink2)}
+.fq{font-size:12px;color:var(--muted);margin:-14px 0 12px;font-family:var(--mono)}
+.fcard.flipped{cursor:default}
+.ftag{display:inline-block;font-size:12px;color:var(--muted);margin-bottom:8px;font-family:var(--mono)}
+.f-front h2{font-size:26px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.f-front .stars{margin-top:12px;color:var(--red);font-size:15px;letter-spacing:3px}
+.fhint{margin-top:26px;font-size:13px;color:var(--muted)}
+.f-back{display:none;margin-top:14px;padding-top:16px;border-top:1px dashed var(--line2);font-size:15.5px;line-height:1.8;color:var(--ink2)}
+.fcard.flipped .f-back{display:block}
+.fcard.flipped .fhint{display:none}
+.fcard .ans2 strong,.fcard .ans2 b{color:var(--ink)}
+.fcard .ans2 .rows li{position:relative;padding-left:14px;margin-top:2px}
+.fcard .ans2 .rows li::before{content:"";position:absolute;left:2px;top:12px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+.fcard .ans2 .note{margin-top:8px;font-size:12.5px;color:var(--red);background:var(--red-soft);border-left:3px solid var(--red);padding:5px 9px;border-radius:0 5px 5px 0}
+.flash-ctl{display:flex;gap:12px;margin-top:18px}
+.flash-ctl button{flex:1;height:50px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid var(--line2)}
+.btn.mid{background:var(--amber-soft);color:var(--amber);border-color:rgba(148,98,0,.28)}
+.btn.bad{background:var(--card);color:var(--red)}
+.btn.good{background:var(--green);color:#fff;border-color:var(--green)}
+.flash-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 10px}
+.flash-done h3{font-size:22px;font-weight:800}
+.flash-done p{margin:10px 0 22px;color:var(--ink2);font-size:14.5px}
+.flash-done button{height:42px;padding:0 20px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:14px;margin:0 6px}
+.flash-done button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.top-btn{position:fixed;right:18px;bottom:22px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-size:17px;box-shadow:var(--shadow);display:none;place-items:center}
+body.scrolled .top-btn{display:grid}
+
+/* 触控与平板/手机适配 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+.dot::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+@media (pointer:coarse){
+  .dot{width:26px;height:26px}
+  .dot::before{inset:-8px}
+  .seg button{padding:8px 14px}
+  .toc a{padding:10px 9px}
+  .chips a{padding:8px 12px}
+  .pt{padding:16px 16px 16px 13px}
+}
+/* 平板竖屏 / 手机：限宽居中，阅读更舒服 */
+@media (max-width:959px){
+  .main{max-width:860px;margin:0 auto}
+  .deck-intro{max-width:100%}
+}
+@media (max-width:600px){
+  .hero h1{font-size:25px}
+  .hero h1 span{display:block;margin-left:0;font-size:15px;margin-top:2px}
+  .lede{font-size:13.5px}
+  .filters{gap:8px}
+  .search{flex:1 1 100%;max-width:none}
+  .chk{padding:6px 10px;font-size:12.5px}
+  .chapter{margin-top:26px;scroll-margin-top:70px}
+  .ch-head h2{font-size:17px}
+  .pt h3{font-size:15px}
+  .ans{font-size:14px}
+  .flash-in{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .fcard{padding:22px 18px;border-radius:16px}
+  .f-front h2{font-size:22px}
+  .flash-ctl{gap:8px;margin-top:12px}
+  .flash-ctl button{height:48px;font-size:14px}
+}
+/* 手机横屏 / 矮屏：压缩纵向空间，闪卡不挤 */
+@media (max-height:520px){
+  .topbar-in{padding:6px 12px}
+  .hero h1{font-size:22px}
+  .lede{display:none}
+  .filters{margin-top:10px}
+  .flash-in{padding:8px 16px 10px;max-width:760px}
+  .flash-top{font-size:12px}
+  .flash-bar{margin:6px 0 8px}
+  .fq{display:none}
+  .fcard{padding:14px 18px;border-radius:14px}
+  .f-front h2{font-size:19px}
+  .fhint{margin-top:10px}
+  .flash-ctl{margin-top:8px}
+  .flash-ctl button{height:42px;font-size:14px}
+  .flash-top button{height:28px}
+  .flash-done{padding:10px}
+  .flash-done h3{font-size:19px}
+  .flash-done p{margin:6px 0 12px}
+}
+/* iPad 横屏及以上：内容列不过宽 */
+@media (min-width:960px) and (max-width:1240px){
+  .layout{grid-template-columns:226px minmax(0,1fr);gap:26px}
+}
+@media print{.top-btn{display:none!important}}
+.empty{display:none;text-align:center;color:var(--muted);font-size:14px;padding:50px 0}
+.no-result .empty{display:block}
+.footnote{margin-top:54px;padding:16px 18px;border-radius:var(--r);background:var(--card2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.8}
+.footnote h4{font-size:13px;color:var(--ink2);margin-bottom:4px}
+.footnote li{padding-left:12px;position:relative}
+.footnote li::before{content:"·";position:absolute;left:2px}
+.footnote a{color:var(--accent-ink)}
+@media (max-width:960px){
+  .layout{display:block;padding:18px 14px 70px}
+  .side{display:none}
+  .chips{display:flex}
+  .topbar-in{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .tb-brand small{display:none}
+  .seg{margin-left:auto}
+  .seg button{padding:5px 11px;font-size:13px}
+  .tb-prog{min-width:0;font-size:12px;order:5;margin-left:auto;width:100%;text-align:left;padding-top:0;display:none}
+  .hero h1{font-size:27px}
+  .hero h1 span{font-size:17px}
+  .pt{padding:13px 13px 13px 11px;gap:10px}
+  .fcard{padding:26px 20px;min-height:280px}
+  .f-front h2{font-size:21px}
+}
+@media print{
+  .topbar,.side,.filters,.chips,.flash,.footnote,.top-btn{display:none!important}
+  body{background:#fff}
+  .layout{display:block;padding:0;max-width:none}
+  .chapter{margin-top:20px}
+  .pt{box-shadow:none;break-inside:avoid;border-color:#ddd}
+  body.mode-mask .pt .ans{filter:none!important;opacity:1!important}
+  .mask-hint{display:none!important}
+  .ch-bar,.dot{display:none}
+}
+
+
+.subj-sel{height:34px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:600;padding:0 10px;font-family:inherit;max-width:150px}
+.subj-sel:focus{outline:2px solid var(--accent);outline-offset:1px}
+.subject{display:none}
+.subject.on{display:block}
+.hero h1 .sub{font-weight:400;font-size:22px;color:var(--muted);margin-left:6px}
+.footnote .src{font-family:var(--mono);font-size:11px;color:var(--muted)}
+@media (max-width:600px){
+  .subj-sel{height:30px;font-size:12px;max-width:110px;padding:0 6px}
+  .hero h1 .sub{display:block;margin-left:0;font-size:15px;margin-top:2px}
+}
+/* ===== v2 增补：来源标签 / 教材补全按钮 / 练题模式（2026-12-25） ===== */
+.card-src{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:0 7px;line-height:1.7;white-space:nowrap}
+.fill-wrap{margin-top:8px}
+.fill-btn{font-family:inherit;font-size:12.5px;color:var(--accent-ink);background:var(--accent-soft);border:1px dashed rgba(79,95,214,.45);border-radius:8px;padding:4px 10px;line-height:1.6}
+.fill-btn:hover{background:rgba(79,95,214,.16)}
+.fill-body{margin-top:8px;padding:9px 12px;background:var(--card2);border-left:3px solid var(--accent);border-radius:0 var(--r-s) var(--r-s) 0;font-size:14px;line-height:1.7;color:var(--ink2)}
+.fill-body b,.fill-body strong{color:var(--ink)}
+.fill-body .txt{margin:0}
+.fill-body .rows{display:flex;flex-direction:column;gap:2px}
+.fill-src{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.fill-in-flash{margin-top:12px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--card2);border-radius:0 8px 8px 0;font-size:14px}
+body.mode-mask .pt:not(.open) .fill-wrap{filter:blur(6px);opacity:.38;pointer-events:none}
+body.mode-mask .pt.open .fill-wrap{filter:none;opacity:1}
+.qwrap{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:hidden}
+body.mode-quiz .qwrap{display:block}
+body.mode-quiz .topbar,body.mode-quiz .layout{display:none}
+.qcard{justify-content:flex-start;cursor:default}
+.q-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.q-head .ftag{margin:0}
+.qstem{margin-top:6px;font-size:16.5px;line-height:1.75;color:var(--ink);font-weight:500}
+.qstem p,.qwhy p{margin:0 0 4px}
+.qstem b,.qstem strong,.qwhy b,.qwhy strong{color:var(--ink)}
+.qstem .note,.qwhy .note{margin-top:8px;font-size:12.5px;line-height:1.65;color:var(--red);background:var(--red-soft);border-left:3px solid var(--red);padding:5px 9px;border-radius:0 5px 5px 0}
+.qstem .rows,.qwhy .rows{display:flex;flex-direction:column;gap:2px}
+.qopts{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.q-opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:15px;line-height:1.6;transition:border-color .12s,background .12s}
+.q-opt:hover{border-color:var(--accent)}
+.q-opt i{font-style:normal;font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink2);background:rgba(31,27,22,.07);border-radius:7px;padding:1px 7px;flex:none;margin-top:1px}
+.q-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.q-opt.sel i{background:var(--accent);color:#fff}
+.q-opt.right{border-color:var(--green);background:var(--green-soft)}
+.q-opt.right i{background:var(--green);color:#fff}
+.q-opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.q-opt.wrong i{background:var(--red);color:#fff}
+.q-opt[disabled]{cursor:default}
+.q-onote{display:block;margin-top:4px;font-style:normal;font-size:12.5px;color:var(--muted)}
+.q-submit{margin-top:14px;height:44px;border-radius:11px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:15px;font-weight:600;width:100%}
+.q-res{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line2)}
+.q-verdict{font-weight:700;font-size:15px}
+.q-verdict.ok{color:var(--green)}
+.q-verdict.no{color:var(--red)}
+.qwhy{margin-top:6px;font-size:14.5px;line-height:1.78;color:var(--ink2)}
+.qwhy h4{font-size:12px;font-family:var(--mono);color:var(--muted);margin:0 0 2px}
+.qscore{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+#qCtl .btn{height:46px}
+@media (max-width:600px){ .qstem{font-size:15.5px} .q-opt{font-size:14.5px;padding:10px 11px} }
+@media (max-width:600px){
+  .qwrap .flash-top{font-size:11px;gap:6px}
+  .qwrap .flash-top #qChap{display:none}
+  .qwrap .flash-top button{height:28px;padding:0 9px;font-size:12px}
+}
+@media (max-height:520px){ .qstem{margin-top:2px;font-size:15px} .qopts{margin-top:8px;gap:6px} .q-opt{padding:8px 10px} }
+/* ===== v3 增补：讲解卡 / 可信度标签 / 整卷模考 / 错题本（2026-12-25） ===== */
+.card-verify{font-family:var(--mono);font-size:10.5px;border-radius:999px;padding:0 7px;line-height:1.75;white-space:nowrap;border:1px solid var(--line2);color:var(--ink2);background:var(--card2)}
+.card-verify.v-verified{color:var(--green);border-color:rgba(31,110,79,.35);background:var(--green-soft)}
+.card-verify.v-checked{color:var(--accent-ink);border-color:rgba(79,95,214,.3);background:var(--accent-soft)}
+.card-verify.v-pending{color:var(--amber);border-color:rgba(148,98,0,.3);background:var(--amber-soft)}
+.ts{font-family:var(--mono);font-size:11px;color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:0 6px;line-height:1.8;white-space:nowrap}
+.lec{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r);padding:14px 18px 14px 14px;box-shadow:var(--shadow)}
+.lec-tag{flex:none;font-family:var(--mono);font-size:10.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 6px;height:20px;line-height:18px;margin-top:2px;letter-spacing:.04em}
+.lec-blocks{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.lec-b{border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.lec-b>summary{cursor:pointer;padding:8px 30px 8px 12px;font-size:14px;font-weight:600;color:var(--ink);list-style:none;position:relative}
+.lec-b>summary::-webkit-details-marker{display:none}
+.lec-b>summary::after{content:"▾";position:absolute;right:12px;top:9px;font-size:11px;color:var(--muted);transition:transform .15s}
+.lec-b[open]>summary::after{transform:rotate(180deg)}
+.lec-bd{padding:0 12px 12px;font-size:14.5px;line-height:1.8;color:var(--ink2)}
+.lec-bd b,.lec-bd strong{color:var(--ink)}
+.lec-bd .txt{margin:0}
+.lec-bd .txt+.txt{margin-top:4px}
+.lec-bd .rows{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.lec-bd .rows li{position:relative;padding-left:13px}
+.lec-bd .rows li::before{content:"";position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+.lec-bd .note{margin-top:8px;font-size:12.5px;line-height:1.65;color:var(--red);background:var(--red-soft);border-left:3px solid var(--red);padding:5px 9px;border-radius:0 5px 5px 0}
+.lec-bd table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.lec-bd th,.lec-bd td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.lec-bd th{background:var(--card);font-weight:600;color:var(--ink)}
+.lec-bd img{max-width:100%;height:auto;border-radius:8px}
+.ewrap,.wbwrap{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:hidden}
+body.mode-exam .ewrap,body.mode-wrong .wbwrap{display:block}
+body.mode-exam .topbar,body.mode-exam .layout,body.mode-wrong .topbar,body.mode-wrong .layout{display:none}
+.exam-intro{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:8px 4px}
+.exam-intro h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.exam-meta{font-family:var(--mono);font-size:12.5px;color:var(--ink2)}
+.exam-note{font-size:14px;color:var(--ink2);line-height:1.7;max-width:520px}
+.exam-intro .q-submit{max-width:320px}
+.esel{margin-bottom:2px}
+.exam-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.esheet{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;max-height:84px;overflow:auto;flex:none}
+.esheet button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.esheet button.ans{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.esheet button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.e-nav{display:flex;gap:8px;margin-top:14px}
+.e-nav button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:14px;color:var(--ink2);font-weight:600}
+.e-nav button:disabled{opacity:.4}
+.e-nav #eSubmit{flex:1.4;background:var(--ink);color:#fff;border-color:var(--ink)}
+.exam-result{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.er-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;flex:none}
+.er-score{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.er-score small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.er-meta{font-family:var(--mono);font-size:12.5px;color:var(--ink2)}
+.er-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.er-item{flex:none;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:9px 12px}
+.er-item>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:14px}
+.er-item>summary::-webkit-details-marker{display:none}
+.er-badge{font-family:var(--mono);font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;flex:none}
+.er-ok{background:var(--green-soft);color:var(--green)}
+.er-no{background:var(--red-soft);color:var(--red)}
+.er-na{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.er-kp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.er-ans{font-family:var(--mono);font-size:11.5px;color:var(--muted);flex:none}
+.er-bd{padding-top:8px;border-top:1px dashed var(--line2);margin-top:8px}
+.er-actions{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.er-actions button{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;color:var(--ink2)}
+.er-actions button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qscore.low{color:var(--red)}
+.wb-actions{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap;flex:none}
+.wb-actions button{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13px;color:var(--ink2)}
+.wb-actions button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.wb-actions button:disabled{opacity:.45}
+.wb-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.wb-item{flex:none;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:9px 12px}
+.wb-item>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:14px}
+.wb-item>summary::-webkit-details-marker{display:none}
+.wb-src{font-family:var(--mono);font-size:11px;color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:0 6px;flex:none}
+.wb-kp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.wb-meta{font-family:var(--mono);font-size:11px;color:var(--muted);flex:none}
+.wb-bd{padding-top:8px;margin-top:8px;border-top:1px dashed var(--line2)}
+.wb-bd .qstem{font-size:14.5px}
+.wb-bd .qwhy{margin-top:8px}
+.wb-line{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.wb-line b{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;margin-right:4px}
+.wrong-an{color:var(--red);font-family:var(--mono)}
+.right-an{color:var(--green);font-family:var(--mono)}
+.wb-opts{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:13px;color:var(--ink2)}
+.wb-opt{display:flex;gap:6px}
+.wb-opt i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);flex:none;padding-top:2px}
+.wb-opt.right{color:var(--green);font-weight:600}
+.wb-item-act{margin-top:10px}
+.wb-item-act button{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);font-size:12.5px;color:var(--ink2)}
+@media (max-width:600px){
+  .seg button{padding:5px 8px;font-size:12.5px}
+  .ewrap .flash-top,.wbwrap .flash-top{font-size:11px;gap:6px}
+  .ewrap .flash-top #eTitle{display:none}
+  .ewrap .flash-top button,.wbwrap .flash-top button{height:28px;padding:0 8px;font-size:12px}
+  .wbwrap .flash-top{flex-wrap:wrap}
+  .er-score{font-size:24px}
+  .exam-intro h2{font-size:20px}
+  .lec{padding:12px 12px 12px 11px;gap:9px}
+}
+@media (max-height:520px){
+  .exam-intro h2{font-size:19px}
+  .esheet{max-height:36px}
+  .er-score{font-size:22px}
+}
+
+</style>
+</head>
+<body class="mode-read">
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-brand"><i id="brandBadge">理</i><span id="brandName">理科示例 · 占位 <small>v3 演示</small></span></div>
+    <select class="subj-sel" id="subjSel" aria-label="切换学科"><option value="science">理 · 理科示例 · 占位</option><option value="liberal">文 · 教育学原理</option></select>
+    <div class="seg" role="tablist" aria-label="复习模式">
+      <button type="button" data-mode="read" class="on" role="tab">背诵</button>
+      <button type="button" data-mode="mask" role="tab">遮挡自测</button>
+      <button type="button" data-mode="card" role="tab">闪卡</button>
+      <button type="button" data-mode="quiz" role="tab" id="segQuiz" hidden>练题</button>
+      <button type="button" data-mode="exam" role="tab" id="segExam" hidden>模考</button>
+      <button type="button" data-mode="wrong" role="tab" id="segWrong" hidden>错题本</button>
+    </div>
+    <div class="tb-prog"><b id="topDone">0</b>/<span id="topAll">67</span> 已掌握</div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="ring-card">
+      <div class="ring-row">
+        <div class="ring" id="ring"><b id="ringPct">0%</b></div>
+        <div class="ring-meta"><b><span id="doneN">0</span> / <span id="allN">67</span></b><span>个考点 · 已掌握</span></div>
+      </div>
+      <div class="due-row">今日待复习 <b id="dueN">0</b> · <span class="warn">待加强 <b id="weakN">0</b></span></div>
+      <button class="btn-reset" id="resetBtn" type="button">清空进度</button>
+    </div>
+    <nav class="toc" id="toc" aria-label="章节"></nav>
+    <div class="side-foot">先看讲解卡 → 背一遍 →「遮挡自测」盖住答案回想 →「闪卡」三档评分 →「练题」判对错 →「模考」计时交卷，错题自动进错题本。<br>进度存在本机浏览器。</div>
+  </aside>
+  <main class="main">
+    <section class="hero">
+      <h1><span id="heroName">理科示例 · 占位</span><span class="sub" id="heroTag">v3 功能演示：讲解卡 / 练题 / 模考 / 错题本（内容是示例，不是真实课件）</span></h1>
+      <p class="lede" id="lede"></p>
+      <div class="filters">
+        <input class="search" id="q" type="search" placeholder="搜考点，如：关键词" aria-label="搜索考点">
+        <label class="chk"><input type="checkbox" id="onlyTodo"> 只看未掌握</label>
+        <label class="chk weak"><input type="checkbox" id="onlyWeak"> 只看待加强</label>
+        <span class="result" id="resultN"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+    <div id="sections">
+<div class="subject" data-subject="science" data-name="理科示例 · 占位" data-tagline="v3 功能演示：讲解卡 / 练题 / 模考 / 错题本（内容是示例，不是真实课件）" data-badge="理"><section class="chapter" id="science-ch0" data-no="01" data-title="示例章：微积分（请替换）"><div class="ch-head"><span class="ch-badge">01</span><h2>示例章：微积分（请替换）</h2><span class="ch-prog">0/2</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="lec" data-id="l1" data-ch="science-ch0" data-title="讲解 · 洛必达法则：三个条件与失效情形" data-kind="lecture"><div class="lec-tag">讲解</div><div class="body"><div class="pt-top"><h3>讲解 · 洛必达法则：三个条件与失效情形</h3><span class="card-verify v-checked" title="已对照课件 / 教材原文核对">已核对</span><span class="card-src">课件 + 教材补全</span><span class="ts" title="网课回看时间点">00:02:15</span></div><div class="lec-blocks"><details class="lec-b" open><summary>1. 什么时候能用（三个条件）</summary><div class="lec-bd"><p class='txt'>未定式必须是 <b>0/0</b> 或 <b>∞/∞</b>；在 a 的去心邻域内 f、g 可导且 <b>g′(x) ≠ 0</b>；<b>lim f′(x)/g′(x)</b> 存在或为 ∞。</p></div></details><details class="lec-b"><summary>2. 为什么要求 g′(x) ≠ 0</summary><div class="lec-bd"><ul class='rows'><li>洛必达的本质是<b>柯西中值定理</b>：f(x)−f(a) 与 g(x)−g(a) 的比值搭在同一个 ξ 上。</li><li>若 g′(ξ) = 0，中值定理的分母就没了，结论写不出来。</li></ul></div></details><details class="lec-b"><summary>3. 例题与失效情形</summary><div class="lec-bd"><p class='txt'>例：lim<sub>x→0</sub> (sin x)/x → cos 0 / 1 = 1。<b>失效</b>：lim<sub>x→∞</sub> (x + sin x)/x 用洛必达会得到 lim (1 + cos x)/1 不存在，但原极限 = 1 —— <b>导数比的极限不存在 ≠ 原极限不存在</b>。</p><p class='note'>省略号处的完整推导以教材为准。</p></div></details></div></div></article><article class="pt" data-id="s1" data-ch="science-ch0" data-title="示例·洛必达法则使用条件" data-stars="☆☆" data-quiz="1"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>示例·洛必达法则使用条件</h3><span class="star" title="">☆☆</span><span class="card-verify v-verified" title="答案按独立复算核对过，可计入成绩">已复算</span><span class="card-src">课件+教材补全</span></div><div class="ans"><p class='txt'>先把条件改成你的考点：<b>0/0 或 ∞/∞</b> 未定式；分母在去心邻域内导数不为零；<b>导数的比值的极限存在或为 ∞</b> 才能用。</p><p class='note'>课件只写了「未定式可用」，其余条件为教材补全。</p></div><div class="fill-wrap"><button type="button" class="fill-btn" aria-expanded="false">按教材补全 ▾</button><div class="fill-body" hidden><ul class='rows'><li>① 未定式只能是 <b>0/0</b> 或 <b>∞/∞</b>（其余 7 种要先变形）。</li><li>② 在点 a 的某去心邻域内 f、g 可导，且 <b>g′(x) ≠ 0</b>。</li><li>③ <b>lim f′(x)/g′(x)</b> 存在或为 ∞；若该极限不存在且不是 ∞，则洛必达失效，不能反推原极限不存在。</li></ul><p class="fill-src">教材补全 · 《高等数学》上册 微分中值定理与导数的应用</p></div></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="s2" data-ch="science-ch0" data-title="示例·样本方差分母是 n−1" data-stars="☆" data-quiz="1"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>示例·样本方差分母是 n−1</h3><span class="star" title="">☆</span><span class="card-verify v-checked" title="已对照课件 / 教材原文核对">已核对</span><span class="card-src">教材</span></div><div class="ans"><ul class='rows'><li>用 <b>n−1</b> 是无偏估计（贝塞尔校正）。</li><li>总体均值已知/求总体方差时用 n。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="science-ch1" data-no="02" data-title="示例章：大学物理（请替换）"><div class="ch-head"><span class="ch-badge">02</span><h2>示例章：大学物理（请替换）</h2><span class="ch-prog">0/1</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="s3" data-ch="science-ch1" data-title="示例·基尔霍夫电流定律 KCL" data-stars="☆" data-quiz="1"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>示例·基尔霍夫电流定律 KCL</h3><span class="star" title="">☆</span><span class="card-verify v-pending" title="尚未核对：教材补全或 AI 整理，使用时自行把关">待核</span><span class="card-src">课件</span></div><div class="ans"><p class='txt'>节点电流代数和为零：<b>ΣI入 = ΣI出</b>（电荷守恒）。</p></div><div class="fill-wrap"><button type="button" class="fill-btn" aria-expanded="false">按教材补全 ▾</button><div class="fill-body" hidden><p class='txt'>对集总参数电路，任一节点在任一时刻流入的电流之和等于流出的电流之和：<b>Σ I<sub>k</sub> = 0</b>（流入取正、流出取负）。本质是节点上<b>电荷守恒</b>（电荷不会在节点堆积）。</p><p class="fill-src">教材补全 · 《大学物理》电磁学 恒定电流一章</p></div></div><span class="mask-hint">点击显示答案</span></div></article></div></section><div class="footnote"><h4>整理说明（示例）</h4><ul><li>这里是理科版的说明区，可在 content.json 的 subject.notes 里写口径、待核项与来源。</li><li>v2 可选字段：<b>src</b> 来源标签；<b>fill</b>{body,src} 教材补全（默认折叠，点「按教材补全」展开）；<b>quiz</b>{q,opts,ans,why,traps,onote} 练题（单选 ans 写数字，多选写数组）。</li><li>v3 可选字段：<b>kind:'lecture'</b> 讲解卡（<b>blocks</b> 折叠块 + <b>ts</b> 回看时间点，不进掌握度/闪卡/练题）；<b>verify</b> 可信度标签（verified 已复算 / checked 已核对 / pending 待核）；<b>exams</b> 整卷模考（title / duration 分钟 / note / questions[{id,kp,score,q,opts,ans,why,traps,onote}]）。</li></ul></div></div><div class="subject" data-subject="liberal" data-name="教育学原理" data-tagline="教师教育公共课 · 文科版" data-badge="文"><section class="chapter" id="liberal-ch0" data-no="绪论" data-title="教育学及其发展"><div class="ch-head"><span class="ch-badge">绪论</span><h2>教育学及其发展</h2><span class="ch-prog">0/7</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k1" data-ch="liberal-ch0" data-title="教育学是什么" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育学是什么</h3></div><div class="ans"><p class="txt">研究人类教育活动及其内在规律的科学。它以人的教育活动为研究对象，侧重探讨教育的基本规律、基本原理和基本方法。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k2" data-ch="liberal-ch0" data-title="研究对象的重心" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>研究对象的重心</h3></div><div class="ans"><p class="txt">个体层次上的教育活动最具体、最基本；学校教育是教育学最主要的研究对象，研究得最详细、最深入，也最专门化、最典型，但并非唯一对象。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k3" data-ch="liberal-ch0" data-title="教育规律的探索路径" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育规律的探索路径</h3></div><div class="ans"><p class="txt">教育经验 → 教育思想 → 教育学 → 教育科学的学科素养。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k4" data-ch="liberal-ch0" data-title="独立学科的形成" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>独立学科的形成</h3></div><div class="ans"><p class="txt">伴随近现代形态的学校教育，形成于17世纪的欧洲。教育学建立在经验之上，经理论化、系统化和科学化之后才成为一门独立的科学。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k5" data-ch="liberal-ch0" data-title="赫尔巴特与《普通教育学》" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>赫尔巴特与《普通教育学》</h3></div><div class="ans"><p class="txt">1806年出版，标志教育学进入科学化时期，学界一般把它作为现代意义上科学教育学的开端，即教育学诞生的标志。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k6" data-ch="liberal-ch0" data-title="科学性的三个判据" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>科学性的三个判据</h3></div><div class="ans"><ul class="rows"><li>基本方式与路径：<b>以科学事实为基础的理性和逻辑</b>。</li><li>判断结论是否科学：看能否解决实际教育问题，或解释问题的成因。</li><li>教育科学研究活动本身是客观的、中立的。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k7" data-ch="liberal-ch0" data-title="发展趋势" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>发展趋势</h3></div><div class="ans"><p class="txt">多方面、多领域、多维度，丰富而复杂；当代教育学仍处于科学化发展时期，<strong>科学化仍是根本趋势</strong>。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch1" data-no="01" data-title="教育及其本质"><div class="ch-head"><span class="ch-badge">01</span><h2>教育及其本质</h2><span class="ch-prog">0/7</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k8" data-ch="liberal-ch1" data-title="教育起源的三种观点" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育起源的三种观点</h3></div><div class="ans"><ul class="rows"><li><b>生物起源论</b>：源于动物界各类动物的生存本能活动；代表人物勒图尔诺（法）、沛西·能（英）；教育是生物现象，是按生物学规律进行的本能传授。</li><li><b>心理起源论</b>：源于儿童对成人无意识的模仿；代表人物孟禄（美）；依据原始社会没有学校、教师、教材的史实推断。</li><li><b>劳动起源论</b>：历史唯物主义，教育是社会现象，源于劳动，源于劳动中人的生产需要和发展需要的辩证统一；多数学者认同。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k9" data-ch="liberal-ch1" data-title="近现代社会的教育（6 条）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>近现代社会的教育（6 条）</h3></div><div class="ans"><p class="txt">①培养全面发展的人由理想走向实践；②教育与生产劳动相结合日趋密切；③教育普及制度化，形式、手段多样化；④教育实施的法制化与民主化；⑤人文教育与科学教育携手并进；⑥教育日益显示出开放性和整体性。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k10" data-ch="liberal-ch1" data-title="当代世界教育发展趋势" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>当代世界教育发展趋势</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>全民化</li><li>现代化</li><li>国际化</li><li>终身化</li><li>信息化</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k11" data-ch="liberal-ch1" data-title="教育的概念与本质" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育的概念与本质</h3></div><div class="ans"><p class="txt">概念有广义和狭义之分；教育的本质是<strong>培养人的活动</strong>。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k12" data-ch="liberal-ch1" data-title="教育的基本要素" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育的基本要素</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li><b>教育者</b>——教的主体。</li><li><b>学习者</b>——学的主体。</li><li><b>教育内容</b>——客体。</li><li><b>教育手段</b>——条件。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k13" data-ch="liberal-ch1" data-title="教育的主要形态" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育的主要形态</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>正规教育 与 非正规教育</li><li>实体教育 与 虚拟教育</li><li>社会教育、家庭教育 与 学校教育</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k14" data-ch="liberal-ch1" data-title="正规教育的特点" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>正规教育的特点</h3></div><div class="ans"><p class="txt">有一定的入学条件和规定的毕业标准，特点是统一性、连续性、标准化和制度化。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch2" data-no="02" data-title="教育与社会发展"><div class="ch-head"><span class="ch-badge">02</span><h2>教育与社会发展</h2><span class="ch-prog">0/3</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k15" data-ch="liberal-ch2" data-title="社会对教育发展的影响（P162）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>社会对教育发展的影响（P162）</h3></div><div class="ans"><p class="txt">生产力、政治、人口、文化四方面。生产力制约规模、速度与结构；政治制度影响领导权、受教育权与教育目的性质；人口数量、结构与质量影响教育发展；文化影响目的、内容与方法。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k16" data-ch="liberal-ch2" data-title="教育对社会发展的促进功能" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育对社会发展的促进功能</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li><b>①经济功能</b>：提高劳动者素质；推动科技发展；提高劳动生产率。</li><li><b>②政治功能</b>：维护社会政治稳定；培养社会政治人才；提高社会政治文明水平；促进社会政治变革。</li><li><b>③人口功能</b>：调控人口数量的重要手段；提高人口素质的重要途径；使人口结构趋于合理；有利于人口流动和迁移。</li><li><b>④文化功能</b>：促进文化传承；文化选择；文化交流；文化创新。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k17" data-ch="liberal-ch2" data-title="教育在现代化建设中的地位与作用" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育在现代化建设中的地位与作用</h3></div><div class="ans"><p class="txt">具有基础性、先导性和全局性作用，必须坚持教育优先发展。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch3" data-no="03" data-title="教育与人的发展"><div class="ch-head"><span class="ch-badge">03</span><h2>教育与人的发展</h2><span class="ch-prog">0/9</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k18" data-ch="liberal-ch3" data-title="人的发展特征（P89）" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>人的发展特征（P89）</h3><span class="star" title="">☆☆</span></div><div class="ans"><ul class='rows'><li><b>整体性</b> → 全面发展</li><li><b>顺序性</b> → 循序渐进</li><li><b>阶段性</b> → 不搞一刀切</li><li><b>差异性</b> → 因材施教</li><li><b>不平衡性</b> → 关键期</li><li><b>互补性</b> → 尺有所短，寸有所长</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k19" data-ch="liberal-ch3" data-title="发展素质教育的内涵（P118·细读）" data-stars="☆☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>发展素质教育的内涵（P118·细读）</h3><span class="star" title="">☆☆☆</span></div><div class="ans"><ul class='rows'><li>素质教育以提高<strong>国民素质</strong>为目的。</li><li>素质教育是面向<strong>全体学生</strong>的教育。</li><li>素质教育是<strong>全面性、主体性和可持续性</strong>的教育。</li><li>素质教育是促进学生<strong>个性发展</strong>的教育。</li><li>素质教育要着力提高学生的<strong>社会责任感、创新精神和实践能力</strong>。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k20" data-ch="liberal-ch3" data-title="教育促进个体社会化" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育促进个体社会化</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>形成社会价值观</li><li>完善自我观念</li><li>掌握社会技能</li><li>塑造社会角色</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k21" data-ch="liberal-ch3" data-title="教育促进个体个性化" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育促进个体个性化</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>唤醒人的生命自觉</li><li>尊重个体的差异性和独特性</li><li>促进个性和创造性的发展</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k22" data-ch="liberal-ch3" data-title="教育促进个体发展的条件" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育促进个体发展的条件</h3></div><div class="ans"><ul class='rows'><li><b>坚持「育人为本」</b>：以人为本为出发点；以促进人的发展为本根；以「育人为本」为教育工作的根本要求。</li><li><b>发挥学生的主体作用</b>：确立学生在教育活动中的主体地位；把发展的主动权还给学生；发展学生的主体性。</li><li><b>发展素质教育</b>。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k23" data-ch="liberal-ch3" data-title="影响个体发展的个体因素" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>影响个体发展的个体因素</h3></div><div class="ans"><p class="txt">遗传因素（物质前提）、成熟、后天获得性素质、自我意识和主观能动性。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k24" data-ch="liberal-ch3" data-title="外部环境因素的作用" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>外部环境因素的作用</h3></div><div class="ans"><p class="txt">①为人的发展提供条件和可能性；②影响有自发的和自觉的、积极的和消极的；③影响具有个体差异性，并与个体发展水平有关。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k25" data-ch="liberal-ch3" data-title="实践活动的作用" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>实践活动的作用</h3></div><div class="ans"><p class="txt">①人通过实践活动得以发展；②使潜在的、可能的因素转化为现实性；③有效影响取决于活动的组织程度和人的自觉性。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k26" data-ch="liberal-ch3" data-title="学校教育的特殊性与独特价值" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学校教育的特殊性与独特价值</h3></div><div class="ans"><ul class="rows"><li>特殊性：教育主体、教育环境、学校活动。</li><li>独特价值：①引导发展方向，作出符合社会要求的规范；②加速个体发展；③开发特殊才能、发展个性；④唤醒生命的自觉意识，为个体生命发展奠基。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch4" data-no="04" data-title="教育目的"><div class="ch-head"><span class="ch-badge">04</span><h2>教育目的</h2><span class="ch-prog">0/7</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k27" data-ch="liberal-ch4" data-title="教育目的的内涵与功能" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育目的的内涵与功能</h3><span class="star" title="">☆☆</span></div><div class="ans"><p class="txt">对培养人的期待和要求，即通过教育能培养什么样的人。功能：定向、调控、激励、评价。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k28" data-ch="liberal-ch4" data-title="教育目的的层次结构" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育目的的层次结构</h3><span class="star" title="">☆☆</span></div><div class="ans"><p class='txt'><strong>教育目的 → 培养目标 → 课程目标 → 教学目标</strong>（由高到低）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k29" data-ch="liberal-ch4" data-title="教育目的的社会基础（四个制约）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育目的的社会基础（四个制约）</h3></div><div class="ans"><p class="txt">受社会交往范围、社会生产力发展水平、社会政治制度、社会文化传统制约。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k30" data-ch="liberal-ch4" data-title="教育与生产劳动相结合（唯一方法）" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育与生产劳动相结合（唯一方法）</h3><span class="star" title="">☆☆</span></div><div class="ans"><p class='txt'>教育与生产劳动相结合，是造就全面发展的人的<strong>唯一方法</strong>（马克思）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k31" data-ch="liberal-ch4" data-title="我国教育目的的理论基础与基本要求" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>我国教育目的的理论基础与基本要求</h3><span class="star" title="">☆☆</span></div><div class="ans"><ul class="rows"><li>理论基础：马克思主义关于人的全面发展学说。</li><li>基本要求：①坚持人才培养的社会主义性质；②培养德、智、体、美、劳全面发展的人才；③坚持教育与生产劳动和社会实践相结合；④根据不同时期社会发展的要求，突出强调某些方面的素质。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k32" data-ch="liberal-ch4" data-title="立德树人：意义与核心要义" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>立德树人：意义与核心要义</h3></div><div class="ans"><ul class="rows"><li>十八大报告把立德树人作为教育的根本任务（新中国成立前多以“教育宗旨”表述）。</li><li>意义：①教育本质的反映；②对我国教育传统的守正创新；③马克思主义人的全面发展学说的中国化时代化；④新时代教育改革与发展的行动指南。</li><li>立什么德：坚守社会主义远大理想和中国特色社会主义共同理想；践行社会主义核心价值观；传承中华优秀传统美德；厚植爱国主义情怀；铸牢中华民族共同体意识。</li><li>树什么人：社会主义建设者和接班人；德智体美劳全面发展的人；担当民族复兴大任的时代新人。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k33" data-ch="liberal-ch4" data-title="学校、家庭、社会协同育人机制" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学校、家庭、社会协同育人机制</h3><span class="star" title="">☆</span></div><div class="ans"><ul class="rows"><li><b>学校主导</b>：课程育人、学科育人、文化育人、活动育人、管理育人、全员育人。</li><li><b>家庭奠基</b>：增强育人意识，注重家教；建立联合机制，加强家庭教育指导。</li><li><b>社会支持</b>：确立自觉教育意识，构建共育机制；发挥道德教育阵地作用；开展社会文明实践活动；建立健康网络空间。</li><li><b>衔接</b>：以学校为主导，家庭、社会与学校有机衔接。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch5" data-no="05" data-title="人的全面发展教育"><div class="ch-head"><span class="ch-badge">05</span><h2>人的全面发展教育</h2><span class="ch-prog">0/4</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k34" data-ch="liberal-ch5" data-title="德育的内容（7 条）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>德育的内容（7 条）</h3></div><div class="ans"><ul class='rows'><li>①世界观、人生观、价值观教育</li><li>②爱国主义、集体主义和社会主义教育</li><li>③社会主义公民意识教育</li><li>④理想信念教育</li><li>⑤道德教育</li><li>⑥民主法治教育</li><li>⑦民族教育、时代精神和中华优秀传统文化教育</li></ul><p class='note'>手写笔记另列了 8 条（含社会主义核心价值观、品德修养、生态文明、心理健康教育），与提纲不一致，以课件提纲为准。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k35" data-ch="liberal-ch5" data-title="智育（教材补全）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>智育（教材补全）</h3></div><div class="ans"><p class='txt'><b>内涵</b>：授予学生系统的科学文化知识、技能，发展学生智力和与学习有关的非认知因素的教育。</p><ul class='rows'><li><b>目标</b>：①传授基本知识和基本技能 ②发展智力 ③培养实践能力 ④培养创新精神</li><li><b>内容</b>：科学文化基础知识与基本技能；智力与能力（观察、记忆、想象、思维、创造）；实践能力与创新精神；非认知因素（学习品质、学习习惯、热爱科学的精神）</li></ul><p class='note'>提纲对三育未展开，按教材补全（智育内容为通行表述归纳，建议再翻书核一眼）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k36" data-ch="liberal-ch5" data-title="体育（教材补全）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>体育（教材补全）</h3></div><div class="ans"><p class='txt'><b>内涵</b>：授予学生体育的基础知识和技能，发展体力、增强体质、培养良好品德与意志的教育。</p><ul class='rows'><li><b>目标</b>：①获得体育的基础知识和技能，形成参与体育活动的态度和行为 ②增进身体健康 ③提高心理健康水平 ④增强社会适应能力，培养良好品行</li><li><b>内容</b>：运动参与；运动技能；身体健康；心理健康；社会适应</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k37" data-ch="liberal-ch5" data-title="美育（教材补全）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>美育（教材补全）</h3></div><div class="ans"><p class='txt'><b>内涵</b>：培养学生正确的审美观，发展感受美、鉴赏美、创造美的能力，培养高尚情操与文明素养的教育。</p><ul class='rows'><li><b>目标</b>：①树立正确的审美观点，提高审美能力 ②培养健康的审美情趣，陶冶高尚的道德情操 ③激发想象力和创新精神，培养表现美和创造美的能力</li><li><b>内容</b>：艺术美；社会美；科学美；自然美</li><li><b>过程</b>：感受美（起点）→ 鉴赏美 → 创造美（最高层次）</li><li><b>五育地位</b>：德育是灵魂与统帅；智育是前提和支持；体育是物质基础；美育是动力</li></ul></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch6" data-no="06" data-title="学校教育制度"><div class="ch-head"><span class="ch-badge">06</span><h2>学校教育制度</h2><span class="ch-prog">0/2</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k38" data-ch="liberal-ch6" data-title="学校的发展历程（P202）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学校的发展历程（P202）</h3></div><div class="ans"><p class='txt'>笔记标注「学校的发展历程 P202（认真阅读）」。脉络：原始社会末期<b>学校的产生</b>（生产力发展、剩余产品、社会分工、文字出现、国家形成）→ <b>古代学校</b>（庠、序、校 → 官学与私学 → 书院）→ <b>近代学校</b>（班级授课制、制度化）→ <b>现代学校的基本职能</b>。</p><p class='note'>此为章节脉络提示，展开细目请对照教材 P202。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k39" data-ch="liberal-ch6" data-title="癸卯学制（1904）：第一个实际执行的现代学制" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>癸卯学制（1904）：第一个实际执行的现代学制</h3><span class="star" title="">☆</span></div><div class="ans"><p class='txt'>1904 年 1 月，清政府以日本学制为蓝本，颁布了<strong>《奏定学堂章程》（癸卯学制）</strong>，这是我国第一个实际执行的现代学制。</p><p class='txt'>另记：学校的发展历程 P202（认真阅读）。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch7" data-no="07" data-title="课程"><div class="ch-head"><span class="ch-badge">07</span><h2>课程</h2><span class="ch-prog">0/3</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k40" data-ch="liberal-ch7" data-title="课程的类型" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>课程的类型</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>学科课程 与 经验课程</li><li>分科课程 与 综合课程</li><li>必修课程 与 选修课程</li><li>显性课程 与 隐性课程</li><li>国家课程、地方课程、校本课程</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k41" data-ch="liberal-ch7" data-title="课程呈现的重要载体" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>课程呈现的重要载体</h3><span class="star" title="">☆☆</span></div><div class="ans"><p class='txt'><strong>课程方案、课程标准、教科书</strong>——课程的重要载体（课程呈现以上这 3 个）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k42" data-ch="liberal-ch7" data-title="第八次课程改革（新中国成立后）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>第八次课程改革（新中国成立后）</h3></div><div class="ans"><p class="txt">在新中国成立之后展开。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch8" data-no="08" data-title="教学"><div class="ch-head"><span class="ch-badge">08</span><h2>教学</h2><span class="ch-prog">0/12</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k43" data-ch="liberal-ch8" data-title="教学的主要作用" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学的主要作用</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li><b>①教学是促进学生全面发展的基本途径</b>：a 有助于学生道德品质的培养；b 有助于学生智力的培养；c 有助于学生身体的发展。</li><li><b>②</b>教学是提高学校教育质量的有效途径（提纲原文印作「学习教育质量」，按「学校教育质量」理解）。</li><li><b>③</b>教学是推动社会发展的重要手段。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k44" data-ch="liberal-ch8" data-title="教学的基本任务" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学的基本任务</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>①培养学生良好的思想道德</li><li>②引导学生掌握基础知识和基本技能</li><li>③提高学生的身体健康水平</li><li>④培养学生良好的审美情趣</li><li>⑤使学生获得<strong>践行劳动教育</strong>的本领</li></ul><p class='note'>手写原稿写「综合劳动教育」，以提纲「践行劳动教育」为准。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k45" data-ch="liberal-ch8" data-title="三个最基本的教学要素" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>三个最基本的教学要素</h3></div><div class="ans"><p class="txt">教师、学生和教学内容。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k46" data-ch="liberal-ch8" data-title="教学规律（4 条）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学规律（4 条）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>①教与学的辩证统一</li><li>②直接知识与间接知识相结合</li><li>③掌握知识与提高思想觉悟相统一</li><li>④掌握知识与提高能力相统一</li></ul><p class='note'>手写只记 3 条（第 3 条写「掌握知识与发展、非认知因素相统一」），以提纲为准。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k47" data-ch="liberal-ch8" data-title="教学原则（4 条·案例/材料分析）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学原则（4 条·案例/材料分析）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>①方向性原则</li><li>②循序渐进原则</li><li>③因材施教原则</li><li>④伦理性原则</li></ul><p class='note'>第 4 条原图左缘被裁，已由课件提纲确认是「伦理性原则」。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k48" data-ch="liberal-ch8" data-title="教学目标设计的依据" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学目标设计的依据</h3></div><div class="ans"><p class="txt">学生发展、教师自身的情况、教学内容和社会需求。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k49" data-ch="liberal-ch8" data-title="教学工作的基本环节" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学工作的基本环节</h3></div><div class="ans"><ul class='rows'><li><b>①备课</b>：备课程标准与备教材（用教材而不是教教材）；备学生与备教师；备教法与备学法。</li><li><b>②上课</b>：明确教学目标；用教科书而不是教教科书；建立民主、平等的师生关系；注重教学过程的生成性。</li><li><b>③</b>布置与批改作业</li><li><b>④</b>课外辅导</li><li><b>⑤</b>学业成绩评定</li></ul><p class='note'>手写版写「以教学目标为指引」「用教科书教而不是教教科书」，以提纲措辞为准。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k50" data-ch="liberal-ch8" data-title="我国常用的教学方法（9 种·P283）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>我国常用的教学方法（9 种·P283）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>①讲授法 ②问答法 ③讨论法 ④练习法 ⑤演示法</li><li>⑥实验法 ⑦读书指导法 ⑧情景教学法 ⑨探究教学法</li></ul><p class='note'>手写版列了 12 种（题头写 13 个），多出案例教学法、项目教学法、任务驱动教学法，且写作「情境」；提纲未列，已按提纲 9 种为准。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k51" data-ch="liberal-ch8" data-title="教学组织形式（6 类）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学组织形式（6 类）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li><b>班级授课制</b>（优缺点、如何弥补的其它形式）</li><li>个别教学</li><li>复式教学</li><li>现场教学</li><li>分组教学</li><li>走班制</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k52" data-ch="liberal-ch8" data-title="影响教学组织形式选择的主要因素" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>影响教学组织形式选择的主要因素</h3></div><div class="ans"><ul class='rows'><li>①教学内容</li><li>②课程的性质与结构</li><li>③师生比</li><li>④物……〔页底被裁〕</li></ul><p class='note'>第 ④ 条原页被裁只余「物」字，按教材补为「物质资源状况和教学技术的进步」。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k53" data-ch="liberal-ch8" data-title="教学评价：五种划分与四个功能" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学评价：五种划分与四个功能</h3></div><div class="ans"><ul class="rows"><li>按主体：他评、自评。</li><li>按标准：相对评价、绝对评价、个体内差异评价。</li><li>按作用：诊断性、形成性、终结性评价。</li><li>按对象：教材评价、教师评价、学生学习评价。</li><li>按方法：定性评价、定量评价。</li><li>功能：导向、诊断、反馈、管理。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k54" data-ch="liberal-ch8" data-title="教学改革趋势（国内与世界）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教学改革趋势（国内与世界）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class="rows"><li><b>我国</b>：①目标从“双基”走向“三维目标”“核心素养”；②组织形式从“单一”走向“多样化”；③评价“关注目标”与“关注价值”并重；④方法从“灌输接受”为主走向“探究实践＋启发”为主。</li><li><b>世界</b>：①关注核心素养与关键能力；②小班化与分层教学；③新增案例、项目、行动导向、模拟、交际教学法；④信息技术带来的云课堂、智慧课堂、翻转课堂。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article></div></section><section class="chapter" id="liberal-ch9" data-no="09" data-title="教师与学生"><div class="ch-head"><span class="ch-badge">09</span><h2>教师与学生</h2><span class="ch-prog">0/10</span></div><div class="ch-bar"><i></i></div><div class="pts"><article class="pt" data-id="k55" data-ch="liberal-ch9" data-title="教师职业：三阶段、五特点、四意义" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教师职业：三阶段、五特点、四意义</h3><span class="star" title="">☆☆</span></div><div class="ans"><ul class="rows"><li><b>三阶段</b>：从兼职到专职，职业产生；从专职到专业，专业地位确立；从数量到质量，专业发展运动兴盛。</li><li><b>特点</b>：价值性、伦理性、复杂性、教育性、创造性。</li><li><b>意义</b>：传播人类文明；传递社会价值；开发学生潜能；升华人生价值。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k56" data-ch="liberal-ch9" data-title="教师的角色" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教师的角色</h3></div><div class="ans"><p class="txt">学生发展的引导者；知识体系的组织者；共生关系的对话者；教育教学的研究者；不断发展的学习者。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k57" data-ch="liberal-ch9" data-title="教师专业发展的内容、方式（P307）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教师专业发展的内容、方式（P307）</h3></div><div class="ans"><ul class='rows'><li><b>内容四条</b>：专业理想的建立；专业知识的拓展与深化（本体性知识、条件性知识、实践性知识、一般文化知识）；专业能力的提高；专业自我的形成。</li><li><b>方式（途径）</b>：师范教育；新教师入职培训；在职培训；教师自我教育（另有教师专业发展学校、同伴互助等）。</li></ul><p class='note'>笔记原页只写了「P307」没展开条目；以上按教育学权威教材 / 教招高频考点补，非原笔记文字，需对课件 P307 核。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k58" data-ch="liberal-ch9" data-title="教育家精神（6 条）" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>教育家精神（6 条）</h3></div><div class="ans"><p class="txt">①心有大我、至诚报国的理想信念；②言为士则、行为世范的道德情操；③启智润心、因材施教的育人智慧；④勤学笃行、求是创新的躬耕态度；⑤乐教爱生、甘于奉献的仁爱之心；⑥胸怀天下、以文化人的弘道追求。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k59" data-ch="liberal-ch9" data-title="师生关系的特点" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>师生关系的特点</h3><span class="star" title="">☆☆</span></div><div class="ans"><ul class='rows'><li>教育教学中是<strong>主导与主体</strong>的关系。</li><li>人格上是<strong>平等</strong>的关系。</li><li>社会道德和心理层面是<strong>相互影响</strong>的关系。</li></ul></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k60" data-ch="liberal-ch9" data-title="良好师生关系的标准" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>良好师生关系的标准</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>尊师爱生、相互配合</li><li>民主平等、和谐亲密</li><li>合作共享、共同成长</li></ul><p class='note'>出自第 7 张手写页（第九章续页）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k61" data-ch="liberal-ch9" data-title="建立良好师生关系的方法" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>建立良好师生关系的方法</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>了解和研究学生</li><li>树立正确的学生观</li><li>热爱、尊重学生</li><li>不断提高自身的修养，健全人格</li></ul><p class='note'>出自第 7 张手写页（第九章续页）。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k62" data-ch="liberal-ch9" data-title="学生观（P320 细读）" data-stars="☆☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学生观（P320 细读）</h3><span class="star" title="">☆☆</span></div><div class="ans"><ul class='rows'><li>学生是自我发展的主体</li><li>学生是发展着的个体</li><li>学生应当获得全面的发展</li><li>学生发展应当个性化</li></ul><p class='note'>原笔记标「☆☆ 细读 P320」，出自第 7 张手写页。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k63" data-ch="liberal-ch9" data-title="学生在教育过程中的地位（判）" data-stars="☆" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学生在教育过程中的地位（判）</h3><span class="star" title="">☆</span></div><div class="ans"><ul class='rows'><li>学生是教育的对象</li><li>学生是学习、发展的主体</li></ul><p class='note'>原笔记标「☆（判）」，出自第 7 张手写页。</p></div><span class="mask-hint">点击显示答案</span></div></article><article class="pt" data-id="k64" data-ch="liberal-ch9" data-title="学生的四项权利" data-stars="" data-quiz="0"><button class="dot" type="button" aria-label="标记已掌握" aria-pressed="false"></button><div class="body"><div class="pt-top"><h3>学生的四项权利</h3></div><div class="ans"><p class="txt">受教育权；平等权；人身安全与隐私权；申诉权。</p></div><span class="mask-hint">点击显示答案</span></div></article></div></section><div class="footnote"></div></div>
+    </div>
+    <p class="empty" id="empty">没有匹配的考点，换个词试试。</p>
+  </main>
+</div>
+<button class="top-btn" id="topBtn" type="button" aria-label="回到顶部">↑</button>
+
+<div class="flash" id="flash" aria-hidden="true">
+  <div class="flash-in">
+    <div class="flash-top">
+      <span id="fIndex">1 / 1</span>
+      <span id="fChap"></span>
+      <span class="sp"></span>
+      <button type="button" id="fShuffle">打乱顺序</button>
+      <button type="button" id="fExit">退出闪卡</button>
+    </div>
+    <div class="flash-bar"><i id="fMeter"></i></div>
+    <p class="fq" id="fQueue"></p>
+    <div class="fcard" id="fcard" tabindex="0" role="button" aria-label="点击揭晓答案">
+      <div class="f-front">
+        <span class="ftag" id="fTag"></span>
+        <h2 id="fTitle"></h2>
+        <div class="stars" id="fStars"></div>
+        <p class="fhint" id="fHint">点击卡片或按空格键揭晓答案 · 评分：1 没记住 / 2 模糊 / 3 记住了</p>
+      </div>
+      <div class="f-back ans2" id="fBack"></div>
+    </div>
+    <div class="flash-ctl" id="fCtl" hidden>
+      <button type="button" class="btn bad" id="fAgain" title="按 1">没记住</button>
+      <button type="button" class="btn mid" id="fHard" title="按 2">模糊</button>
+      <button type="button" class="btn good" id="fKnown" title="按 3">记住了 ✓</button>
+    </div>
+    <div class="flash-done" id="fDone" hidden>
+      <h3>这一轮过完了</h3>
+      <p id="fDoneMsg"></p>
+      <div>
+        <button type="button" id="fAll">回到列表</button>
+        <button type="button" id="fRestart" class="go">再刷一轮</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="qwrap" id="quiz" aria-hidden="true">
+  <div class="flash-in">
+    <div class="flash-top">
+      <span id="qIndex">1 / 1</span>
+      <span id="qChap"></span>
+      <span class="sp"></span>
+      <span class="qscore" id="qScore"></span>
+      <button type="button" id="qShuffle">打乱顺序</button>
+      <button type="button" id="qExit">退出练题</button>
+    </div>
+    <div class="flash-bar"><i id="qMeter"></i></div>
+    <p class="fq" id="qQueue"></p>
+    <div class="fcard qcard" id="qcard">
+      <div class="q-head"><span class="ftag" id="qTag"></span><span id="qKp"></span></div>
+      <div class="qstem" id="qStem"></div>
+      <div class="qopts" id="qOpts"></div>
+      <button type="button" class="q-submit" id="qSubmit" hidden>提交答案</button>
+      <div class="q-res" id="qRes" hidden>
+        <div class="q-verdict" id="qVerdict"></div>
+        <div class="qwhy" id="qWhy"></div>
+      </div>
+    </div>
+    <div class="flash-ctl" id="qCtl" hidden>
+      <button type="button" class="btn good" id="qNext">下一题 →</button>
+    </div>
+    <div class="flash-done" id="qDone" hidden>
+      <h3>这一轮做完了</h3>
+      <p id="qDoneMsg"></p>
+      <div>
+        <button type="button" id="qAll">回到列表</button>
+        <button type="button" id="qRestart" class="go">再练一轮</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ewrap" id="exam" aria-hidden="true">
+  <div class="flash-in">
+    <div class="flash-top">
+      <span id="eIndex">模考</span>
+      <span id="eTitle"></span>
+      <span class="sp"></span>
+      <span class="qscore" id="eClock"></span>
+      <button type="button" id="eExit">退出模考</button>
+    </div>
+    <div class="flash-bar"><i id="eMeter"></i></div>
+    <div class="exam-intro" id="eIntro">
+      <div class="esel" id="eSelWrap" hidden><select class="subj-sel" id="eSel" aria-label="选择试卷"></select></div>
+      <h2 id="eIntroTitle"></h2>
+      <p class="exam-meta" id="eIntroMeta"></p>
+      <p class="exam-note" id="eIntroNote"></p>
+      <button type="button" class="q-submit" id="eStart">开始计时考试</button>
+    </div>
+    <div class="exam-body" id="eBody" hidden>
+      <div class="esheet" id="eSheet"></div>
+      <div class="fcard qcard" id="eCard">
+        <div class="q-head"><span class="ftag" id="eTag"></span><span id="eKp"></span></div>
+        <div class="qstem" id="eStem"></div>
+        <div class="qopts" id="eOpts"></div>
+        <div class="e-nav">
+          <button type="button" id="ePrev">← 上一题</button>
+          <button type="button" id="eNext">下一题 →</button>
+          <button type="button" id="eSubmit">交卷</button>
+        </div>
+      </div>
+    </div>
+    <div class="exam-result" id="eResult" hidden>
+      <div class="er-head"><span class="er-score" id="erScore"></span><span class="er-meta" id="erMeta"></span></div>
+      <div class="er-list" id="erList"></div>
+      <div class="er-actions">
+        <button type="button" id="erAgain">再考一次</button>
+        <button type="button" id="erRedoWrong">重做错题</button>
+        <button type="button" id="erWrong">错题本</button>
+        <button type="button" id="erAll" class="go">回到列表</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wbwrap" id="wrong" aria-hidden="true">
+  <div class="flash-in">
+    <div class="flash-top">
+      <span id="wbCount">错题本</span>
+      <span class="sp"></span>
+      <button type="button" id="wbExport">导出 JSON</button>
+      <button type="button" id="wbMd">导出 Markdown</button>
+      <button type="button" id="wbExit">退出</button>
+    </div>
+    <div class="wb-actions">
+      <button type="button" class="go" id="wbRedo">重做错题（0）</button>
+      <button type="button" id="wbClear">清空错题本</button>
+    </div>
+    <div class="wb-list" id="wbList"></div>
+    <div class="flash-done" id="wbEmpty" hidden>
+      <h3>错题本是空的</h3>
+      <p>在「练题」或「模考」里答错的题会自动收进这里；答对一次就移出。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+
+var SUBJECTS = [{"id": "science", "badge": "理", "name": "理科示例 · 占位", "tagline": "v3 功能演示：讲解卡 / 练题 / 模考 / 错题本（内容是示例，不是真实课件）"}, {"id": "liberal", "badge": "文", "name": "教育学原理", "tagline": "教师教育公共课 · 文科版"}];
+var QUIZ = {"science|quiz|s1": {"q": "<p class='txt'>求 <b>lim<sub>x→0<\/sub> (sin x)/x<\/b> 时能否直接使用洛必达法则？<\/p>", "opts": ["能：是 0/0 型，去心邻域内可导，分母导数 cos x ≠ 0，且导数比的极限 cos x/1 → 1 存在", "不能：它不是 0/0 型", "能，且结果是 0", "不能：因为 x = 0 处分母导数等于 0"], "ans": [0], "multi": false, "why": "<p class='txt'>逐条对：① x→0 时 sin x→0、x→0，属 <b>0/0<\/b>；② x≠0 时 (sin x)′ = cos x、(x)′ = 1 都存在；③ x≠0 时 <b>cos x ≠ 0<\/b>；④ 导数比 cos x/1 → 1，极限存在。<b>答案 = 1<\/b>。<\/p><p class='note'>注意：④ 里用的是「去心邻域」，x = 0 这一点本身不算。<\/p>", "traps": [3], "onote": {"3": "条件要求的是去心邻域里 g′(x) ≠ 0，不要求 x = 0 这一点"}, "ref": "quiz|s1", "kp": "示例·洛必达法则使用条件", "chap": "01 · 示例章：微积分（请替换）", "stars": "☆☆"}, "science|quiz|s2": {"q": "<p class='txt'>关于样本方差 <b>s<sup>2<\/sup> = Σ(x<sub>i<\/sub>−x̄)<sup>2<\/sup> / (n−1)<\/b>，下列说法正确的是（多选）：<\/p>", "opts": ["分母取 n−1 是贝塞尔校正，使 E(s²) = σ²", "若总体均值 μ 已知，改用 Σ(xᵢ−μ)² / n 才是无偏的", "分母写 n−1 只是因为「样本少了一个」，与无偏性无关", "n 越大，n−1 与 n 的差别越小"], "ans": [0, 1, 3], "multi": true, "why": "<p class='txt'>A 对：E[Σ(xᵢ−x̄)²] = (n−1)σ²，除以 n−1 才得 σ²。B 对：μ 已知时用 μ 代替 x̄，<b>没有损失一个自由度<\/b>，分母取 n 即无偏。C 错：n−1 来自无偏性推导。D 对：1/(n−1) 与 1/n 之比 n/(n−1) → 1。<\/p>", "traps": [2], "onote": {"2": "「少了一个样本」是字面联想；真正原因是除以 n−1 才能消掉 (n−1) 因子"}, "ref": "quiz|s2", "kp": "示例·样本方差分母是 n−1", "chap": "01 · 示例章：微积分（请替换）", "stars": "☆"}, "science|quiz|s3": {"q": "<p class='txt'>基尔霍夫电流定律（KCL）的物理依据是：<\/p>", "opts": ["电荷守恒", "能量守恒", "欧姆定律", "基尔霍夫电压定律"], "ans": [0], "multi": false, "why": "<p class='txt'>KCL：任一节点流入电流之和 = 流出电流之和，依据是 <b>电荷守恒<\/b>（节点不积累电荷）。KVL 的依据才是能量守恒。<\/p>", "traps": [1], "onote": {"1": "能量守恒对应的是 KVL（电压定律），不是 KCL"}, "ref": "quiz|s3", "kp": "示例·基尔霍夫电流定律 KCL", "chap": "02 · 示例章：大学物理（请替换）", "stars": "☆"}, "science|exam|mock1|q1": {"q": "<p class='txt'>极限 <b>lim<sub>x→0<\/sub> (sin x)/x<\/b> 等于：<\/p>", "opts": ["1", "0", "∞", "不存在"], "ans": [0], "multi": false, "why": "<p class='txt'>这是第一重要极限，等于 <b>1<\/b>；用洛必达：cos x / 1 → 1。<\/p>", "traps": [], "onote": {}, "ref": "exam|mock1|q1", "kp": "重要极限", "chap": "示例模考 · 微积分与电路（占位）", "stars": "", "score": 2.0}, "science|exam|mock1|q2": {"q": "<p class='txt'>下列属于洛必达法则使用前提的是（多选）：<\/p>", "opts": ["极限是 0/0 或 ∞/∞ 型未定式", "在点的去心邻域内分子分母均可导", "分母的导数在 x = a 这一点等于 0", "导数比的极限存在或为 ∞"], "ans": [0, 1, 3], "multi": true, "why": "<p class='txt'>A、B、D 是三条前提（见讲解卡）。C 写反了：要去心邻域内 <b>g′(x) ≠ 0<\/b>，而且不要求 a 点本身。<\/p>", "traps": [2], "onote": {"2": "条件说的是去心邻域内 g′(x) ≠ 0，不涉及 x = a 这一点"}, "ref": "exam|mock1|q2", "kp": "洛必达法则条件", "chap": "示例模考 · 微积分与电路（占位）", "stars": "", "score": 2.0}, "science|exam|mock1|q3": {"q": "<p class='txt'>基尔霍夫电流定律 KCL 的物理依据是：<\/p>", "opts": ["电荷守恒", "能量守恒", "欧姆定律", "法拉第电磁感应定律"], "ans": [0], "multi": false, "why": "<p class='txt'>节点上电荷不会堆积 → <b>电荷守恒<\/b>。<\/p>", "traps": [1], "onote": {"1": "能量守恒对应 KVL（电压定律）"}, "ref": "exam|mock1|q3", "kp": "KCL 的物理依据", "chap": "示例模考 · 微积分与电路（占位）", "stars": "", "score": 1.0}};
+var EXAMS = {"science": [{"id": "mock1", "title": "示例模考 · 微积分与电路（占位）", "duration": 10, "note": "3 题共 5 分，限时 10 分钟；交卷后自动判分，错题与未答的题会进错题本。", "total": 5, "count": 3, "refs": ["exam|mock1|q1", "exam|mock1|q2", "exam|mock1|q3"]}]};
+(function(){
+  var KEY = 'study-site-srs-v1';
+  var AK = 'study-site-active-subject';
+  var WKEY = 'study-site-wrong-v1';
+  var FKEY = 'study-site-fill-v1';
+  var DAY = 86400000;
+  var IV = [3 * DAY, 7 * DAY, 15 * DAY, 30 * DAY, 60 * DAY];
+  var $ = function(id){ return document.getElementById(id); };
+  var seg = Array.prototype.slice.call(document.querySelectorAll('.seg button'));
+  var toc = $('toc'), chips = $('chips'), q = $('q'), onlyTodo = $('onlyTodo'), onlyWeak = $('onlyWeak'), resultN = $('resultN'), empty = $('empty');
+  var subjSel = $('subjSel');
+  var segQuiz = $('segQuiz'), segExam = $('segExam'), segWrong = $('segWrong');
+
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ store = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+  function st(){ if (!store[active]) store[active] = {}; return store[active]; }
+
+  var wrongStore = {};
+  try { wrongStore = JSON.parse(localStorage.getItem(WKEY) || '{}') || {}; } catch(e){ wrongStore = {}; }
+  function saveWrong(){ try { localStorage.setItem(WKEY, JSON.stringify(wrongStore)); } catch(e){} }
+  function wcur(){ if (!wrongStore[active]) wrongStore[active] = {}; return wrongStore[active]; }
+
+  var active = '';
+  try { active = localStorage.getItem(AK) || ''; } catch(e){}
+  if (!SUBJECTS.some(function(s){ return s.id === active; })) active = SUBJECTS[0].id;
+
+  function subjEl(){ return document.querySelector('.subject[data-subject="' + active + '"]'); }
+  function subjMeta(){ var r = SUBJECTS.filter(function(x){ return x.id === active; })[0]; return r || SUBJECTS[0]; }
+  function ALL(){ return Array.prototype.slice.call(subjEl().querySelectorAll('.pt')); }
+  function CHS(){ return Array.prototype.slice.call(subjEl().querySelectorAll('.chapter')); }
+  function Q(ref){ return QUIZ[active + '|' + ref] || null; }
+  function cardOf(ref){
+    if (ref.slice(0, 5) !== 'quiz|') return null;
+    var id = ref.slice(5), ps = ALL();
+    for (var i = 0; i < ps.length; i++) if (ps[i].dataset.id === id) return ps[i];
+    return null;
+  }
+  function rec(p){ return st()[p.dataset.id] || null; }
+  function isDone(p){ var r = rec(p); return !!(r && r.lv > 0); }
+  function isWeak(p){ var r = rec(p); return !!(r && r.weak); }
+  function markKnown(p){ var r = rec(p) || {}; var lv = Math.min((r.lv || 0) + 1, 5); st()[p.dataset.id] = { lv: lv, due: Date.now() + IV[lv - 1], weak: 0 }; p.classList.add('done'); }
+  function markWeak(p){ st()[p.dataset.id] = { lv: 0, due: 0, weak: 1 }; p.classList.remove('done'); }
+  function clearRec(p){ delete st()[p.dataset.id]; p.classList.remove('done'); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return c === '&' ? '&amp;' : (c === '<' ? '&lt;' : (c === '>' ? '&gt;' : '&quot;')); }); }
+  function fmtNum(x){ x = Number(x) || 0; return String(Math.round(x * 100) / 100); }
+  function fmtSec(s){ s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function fmtDate(t){ var d = new Date(t || Date.now()); function p(n){ return (n < 10 ? '0' : '') + n; } return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function letters(arr){ return (arr || []).map(function(i){ return String.fromCharCode(65 + i); }).join(' '); }
+  function htmlToText(h){ var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+
+  var mode = 'read', prevScroll = 0, lstScroll = 0;
+  function jump(y){ try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch(e){ window.scrollTo(0, y); } }
+  function fullMode(x){ return x === 'card' || x === 'quiz' || x === 'exam' || x === 'wrong'; }
+
+  function cardVisible(p){
+    var kw = q.value.trim().toLowerCase();
+    if (kw && (p.dataset.title + ' ' + p.textContent).toLowerCase().indexOf(kw) === -1) return false;
+    var lec = p.classList.contains('lec');
+    if (onlyTodo.checked && (lec || isDone(p))) return false;
+    if (onlyWeak.checked && (lec || !isWeak(p))) return false;
+    return true;
+  }
+  function computeVisible(){
+    var total = 0;
+    CHS().forEach(function(ch){
+      var shown = 0;
+      Array.prototype.slice.call(ch.querySelectorAll('.pt, .lec')).forEach(function(p){
+        var ok = cardVisible(p); p.style.display = ok ? '' : 'none'; if (ok) shown++;
+      });
+      ch.style.display = shown ? '' : 'none'; total += shown;
+    });
+    return total;
+  }
+  function renderProgress(){
+    var now = Date.now(), done = 0, due = 0, weak = 0, all = ALL();
+    all.forEach(function(p){
+      var r = rec(p), d = !!(r && r.lv > 0), w = !!(r && r.weak);
+      if (d) done++; if (d && r.due && r.due <= now) due++; if (w && !d) weak++;
+      p.classList.toggle('done', d);
+      p.querySelector('.dot').setAttribute('aria-pressed', d ? 'true' : 'false');
+    });
+    var total = all.length, pct = total ? Math.round(done / total * 100) : 0;
+    $('topDone').textContent = done; $('doneN').textContent = done; $('topAll').textContent = total; $('allN').textContent = total;
+    $('ringPct').textContent = pct + '%'; $('ring').style.setProperty('--p', pct);
+    $('dueN').textContent = due; $('weakN').textContent = weak;
+    CHS().forEach(function(ch){
+      var ps = ch.querySelectorAll('.pt'), n = ps.length, dn = ch.querySelectorAll('.pt.done').length;
+      ch.querySelector('.ch-prog').textContent = dn + '/' + n;
+      ch.querySelector('.ch-bar i').style.width = (n ? Math.round(dn / n * 100) : 0) + '%';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-go="' + ch.id + '"]'), function(a){
+        var c = a.querySelector('.c'); if (c) c.textContent = dn + '/' + n; a.classList.toggle('full', n && dn === n);
+      });
+    });
+  }
+  function toggle(p){ if (isDone(p)) clearRec(p); else markKnown(p); save(); renderProgress(); applyFilter(); }
+
+  function buildNav(){
+    var t = '', c = '';
+    CHS().forEach(function(ch){
+      var no = ch.dataset.no, title = ch.dataset.title;
+      t += '<a href="#' + ch.id + '" data-go="' + ch.id + '"><span class="no">' + no + '</span><span class="nm">' + esc(title) + '</span><span class="c">0/0</span></a>';
+      c += '<a href="#' + ch.id + '" data-go="' + ch.id + '">' + esc(title) + '<span class="c">0/0</span></a>';
+    });
+    toc.innerHTML = t; chips.innerHTML = c;
+    if (observer) observer.disconnect();
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) Array.prototype.forEach.call(toc.querySelectorAll('a'), function(l){ l.classList.toggle('on', l.getAttribute('href') === '#' + en.target.id); });
+        });
+      }, { rootMargin: '-12% 0px -70% 0px' });
+      CHS().forEach(function(ch){ observer.observe(ch); });
+    }
+  }
+  var observer = null;
+  function applyFilter(){
+    var n = computeVisible();
+    document.body.classList.toggle('no-result', n === 0);
+    var on = q.value.trim() || onlyTodo.checked || onlyWeak.checked;
+    resultN.textContent = on ? ('筛出 ' + n + ' 条') : '';
+    return n;
+  }
+  var fillStore = {};
+  try { fillStore = JSON.parse(localStorage.getItem(FKEY) || '{}') || {}; } catch(e){ fillStore = {}; }
+  function fkey(p){ return active + '|' + p.dataset.id; }
+  function applyFill(p){
+    var fb = p.querySelector('.fill-btn'); if (!fb) return;
+    var on = !!fillStore[fkey(p)];
+    var bd = p.querySelector('.fill-body');
+    p.classList.toggle('filled', on);
+    fb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    fb.textContent = on ? '收起教材补全 ▴' : '按教材补全 ▾';
+    if (bd) bd.hidden = !on;
+  }
+  ALL().forEach(function(p){
+    p.querySelector('.dot').addEventListener('click', function(e){ e.stopPropagation(); toggle(p); });
+    p.querySelector('.body').addEventListener('click', function(){ if (mode === 'mask') p.classList.toggle('open'); });
+    var fb = p.querySelector('.fill-btn');
+    if (fb) fb.addEventListener('click', function(e){
+      e.stopPropagation();
+      var k = fkey(p); if (fillStore[k]) delete fillStore[k]; else fillStore[k] = 1;
+      try { localStorage.setItem(FKEY, JSON.stringify(fillStore)); } catch(err){}
+      applyFill(p);
+    });
+    applyFill(p);
+  });
+  $('resetBtn').addEventListener('click', function(){
+    if (!Object.keys(st()).length) return;
+    if (!confirm('清空当前学科的所有掌握与待加强记录？')) return;
+    store[active] = {}; save(); ALL().forEach(function(p){ p.classList.remove('done', 'open'); }); renderProgress(); applyFilter();
+  });
+  q.addEventListener('input', applyFilter);
+  onlyTodo.addEventListener('change', applyFilter);
+  onlyWeak.addEventListener('change', applyFilter);
+
+  function setMode(m, arg){
+    var leaving = (fullMode(mode) && !fullMode(m));
+    if (fullMode(m) && !fullMode(mode)) prevScroll = (mode === 'read' || mode === 'mask') ? (lstScroll || window.scrollY || 0) : (window.scrollY || 0);
+    if (mode === 'exam' && m !== 'exam') stopTimer();
+    mode = m;
+    var scrolled = document.body.classList.contains('scrolled');
+    document.body.className = 'mode-' + m + (scrolled ? ' scrolled' : '');
+    seg.forEach(function(b){ b.classList.toggle('on', b.dataset.mode === m); });
+    if (m !== 'mask') ALL().forEach(function(p){ p.classList.remove('open'); });
+    if (m === 'card') { startCards(false); return; }
+    if (m === 'quiz') { startQuiz(false, arg || null); return; }
+    if (m === 'exam') { openExam(); return; }
+    if (m === 'wrong') { renderWrong(); return; }
+    if (leaving) { var y = prevScroll; requestAnimationFrame(function(){ jump(y); setTimeout(function(){ jump(y); }, 0); }); }
+  }
+  seg.forEach(function(b){ b.addEventListener('click', function(){ setMode(b.dataset.mode); }); });
+
+  // ===== 闪卡 =====
+  var queue = [], qi = 0, flipped = false, used = { known: 0, hard: 0, again: 0 };
+  function shuffled(arr){ var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function buildQueue(){
+    var now = Date.now(), due = [], weak = [], fresh = [], rest = [];
+    ALL().forEach(function(p){
+      if (!cardVisible(p)) return;
+      var r = rec(p);
+      if (r && r.lv > 0) (r.due && r.due <= now ? due : rest).push(p);
+      else if (r && r.weak) weak.push(p);
+      else fresh.push(p);
+    });
+    return { q: due.concat(weak, fresh, rest), due: due.length, weak: weak.length, fresh: fresh.length, rest: rest.length };
+  }
+  function startCards(shuffle){
+    var built = buildQueue();
+    queue = shuffle ? shuffled(built.q) : built.q;
+    qi = 0; used = { known: 0, hard: 0, again: 0 };
+    $('fDone').hidden = true; $('fCtl').hidden = true; $('fcard').style.display = '';
+    var filtered = q.value.trim() || onlyTodo.checked || onlyWeak.checked;
+    $('fQueue').textContent = '队列 ' + queue.length + ' 张：待复习 ' + built.due + ' · 待加强 ' + built.weak + ' · 新卡 ' + built.fresh + (built.rest ? ' · 已掌握未到期 ' + built.rest : '') + (filtered ? ' · 已按筛选' : '');
+    $('fQueue').hidden = false;
+    if (!queue.length) {
+      $('fDone').hidden = false; $('fcard').style.display = 'none'; $('fCtl').hidden = true;
+      $('fDoneMsg').textContent = filtered ? '当前筛选下没有卡片，换个关键词或取消筛选。' : '没有可背的卡片。';
+      $('fRestart').hidden = true; return;
+    }
+    $('fRestart').hidden = false; showCard();
+  }
+  function showCard(){
+    if (qi >= queue.length) { finishCards(); return; }
+    var p = queue[qi]; flipped = false;
+    var fc = $('fcard'); fc.classList.remove('flipped'); fc.scrollTop = 0;
+    var chEl = document.getElementById(p.dataset.ch);
+    $('fIndex').textContent = (qi + 1) + ' / ' + queue.length;
+    $('fChap').textContent = chEl.dataset.no + ' · ' + chEl.dataset.title;
+    $('fTag').textContent = '第 ' + (qi + 1) + ' 张 · ' + chEl.dataset.no;
+    $('fTitle').textContent = p.dataset.title;
+    $('fStars').textContent = p.dataset.stars || '';
+    var fbHtml = p.querySelector('.ans').innerHTML;
+    var fbody = p.querySelector('.fill-body');
+    if (fbody) fbHtml += '<div class="fill-in-flash">' + fbody.innerHTML + '</div>';
+    $('fBack').innerHTML = fbHtml;
+    $('fCtl').hidden = true;
+    $('fMeter').style.width = Math.round(qi / queue.length * 100) + '%';
+    try { fc.focus({ preventScroll: true }); } catch(e){}
+  }
+  function flip(){
+    if (!queue.length || qi >= queue.length || flipped) return;
+    flipped = true; var fc = $('fcard'); fc.classList.add('flipped'); fc.scrollTop = 0; $('fCtl').hidden = false;
+  }
+  function finishCards(){
+    $('fcard').style.display = 'none'; $('fCtl').hidden = true; $('fDone').hidden = false; $('fMeter').style.width = '100%';
+    var done = 0, weak = 0; ALL().forEach(function(p){ var r = rec(p); if (r && r.lv > 0) done++; if (r && r.weak) weak++; });
+    $('fDoneMsg').textContent = '本轮：记住了 ' + used.known + ' · 模糊 ' + used.hard + ' · 没记住 ' + used.again + '。目前已掌握 ' + done + ' / ' + ALL().length + '，待加强 ' + weak + ' 张。';
+  }
+  function next(){ qi++; showCard(); }
+  $('fcard').addEventListener('click', flip);
+  $('fcard').addEventListener('keydown', function(e){ if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+  $('fKnown').addEventListener('click', function(){ var p = queue[qi]; markKnown(p); used.known++; save(); renderProgress(); next(); });
+  $('fHard').addEventListener('click', function(){ var p = queue[qi]; markWeak(p); used.hard++; save(); renderProgress(); next(); });
+  $('fAgain').addEventListener('click', function(){ var p = queue[qi]; markWeak(p); used.again++; queue.push(p); save(); renderProgress(); next(); });
+  $('fExit').addEventListener('click', function(){ setMode('read'); });
+  $('fAll').addEventListener('click', function(){ setMode('read'); });
+  $('fRestart').addEventListener('click', function(){ startCards(false); });
+  $('fShuffle').addEventListener('click', function(){ startCards(true); });
+  document.addEventListener('keydown', function(e){
+    if (mode !== 'card' || !queue.length || qi >= queue.length) return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'Escape') { setMode('read'); return; }
+    if (e.key === ' ') { e.preventDefault(); if (!flipped) flip(); return; }
+    if (!flipped) return;
+    if (e.key === '1') $('fAgain').click(); else if (e.key === '2') $('fHard').click(); else if (e.key === '3') $('fKnown').click();
+  });
+
+  // ===== 练题 / 错题重做（v3 起用 ref 队列：quiz|<cardId> 或 exam|<examId>|<qid>）=====
+  var qQueue = [], qq = 0, qJudged = false, qSel = [], qRight = 0, qWrong = 0, qRedo = false;
+  function buildQuizQueue(){
+    var now = Date.now(), due = [], weak = [], fresh = [], rest = [];
+    ALL().forEach(function(p){
+      if (p.dataset.quiz !== '1' || !cardVisible(p)) return;
+      var ref = 'quiz|' + p.dataset.id;
+      if (!Q(ref)) return;
+      var r = rec(p);
+      if (r && r.lv > 0) (r.due && r.due <= now ? due : rest).push(ref);
+      else if (r && r.weak) weak.push(ref);
+      else fresh.push(ref);
+    });
+    return { q: due.concat(weak, fresh, rest), due: due.length, weak: weak.length, fresh: fresh.length, rest: rest.length };
+  }
+  function startQuiz(shuffleFlag, refs){
+    qRedo = !!refs;
+    var filtered = q.value.trim() || onlyTodo.checked || onlyWeak.checked;
+    if (refs) {
+      qQueue = shuffleFlag ? shuffled(refs) : refs.slice();
+      $('qQueue').textContent = '错题重做 ' + qQueue.length + ' 题：答对就移出错题本';
+    } else {
+      var built = buildQuizQueue();
+      qQueue = shuffleFlag ? shuffled(built.q) : built.q;
+      $('qQueue').textContent = '题库 ' + qQueue.length + ' 题：待复习 ' + built.due + ' · 待加强 ' + built.weak + ' · 新题 ' + built.fresh + (built.rest ? ' · 已掌握未到期 ' + built.rest : '') + (filtered ? ' · 已按筛选' : '');
+    }
+    qq = 0; qRight = 0; qWrong = 0; qJudged = false;
+    $('qDone').hidden = true; $('qCtl').hidden = true; $('qcard').style.display = '';
+    $('qQueue').hidden = false;
+    $('qScore').textContent = '对 0 · 错 0';
+    if (!qQueue.length) {
+      $('qDone').hidden = false; $('qcard').style.display = 'none'; $('qCtl').hidden = true;
+      $('qDoneMsg').textContent = qRedo ? '错题本里没有可重做的题。' : (filtered ? '当前筛选下没有题。换个关键词或取消筛选。' : '这个学科还没有录入题目（在 content.json 的卡片里加 quiz 字段即可）。');
+      $('qRestart').hidden = true; return;
+    }
+    $('qRestart').hidden = false; showQuiz();
+  }
+  function showQuiz(){
+    if (qq >= qQueue.length) { finishQuiz(); return; }
+    var ref = qQueue[qq], qz = Q(ref);
+    if (!qz || !qz.opts || !qz.opts.length) { qq++; showQuiz(); return; }
+    qJudged = false; qSel = [];
+    $('qIndex').textContent = (qq + 1) + ' / ' + qQueue.length;
+    $('qChap').textContent = qz.chap || '';
+    $('qTag').textContent = (qRedo ? '错题重做 · ' : '') + '第 ' + (qq + 1) + ' 题' + (qz.multi ? ' · 多选' : '');
+    $('qKp').textContent = '考点：' + (qz.kp || '') + (qz.stars ? ' ' + qz.stars : '');
+    $('qStem').innerHTML = qz.q;
+    var oh = '';
+    qz.opts.forEach(function(o, i){
+      oh += '<button type="button" class="q-opt" data-i="' + i + '"><i>' + String.fromCharCode(65 + i) + '</i><span>' + o + '</span></button>';
+    });
+    $('qOpts').innerHTML = oh;
+    $('qRes').hidden = true; $('qWhy').innerHTML = ''; $('qVerdict').textContent = '';
+    $('qSubmit').hidden = !qz.multi;
+    $('qCtl').hidden = true;
+    $('qMeter').style.width = Math.round(qq / qQueue.length * 100) + '%';
+    $('qcard').scrollTop = 0;
+    $('qScore').textContent = '对 ' + qRight + ' · 错 ' + qWrong;
+  }
+  function judgeQuiz(){
+    if (qJudged) return;
+    var ref = qQueue[qq], qz = Q(ref);
+    if (!qz) return;
+    qJudged = true;
+    var ok = qSel.length === qz.ans.length && qSel.every(function(x){ return qz.ans.indexOf(x) >= 0; });
+    Array.prototype.forEach.call($('qOpts').children, function(b, i){
+      b.disabled = true;
+      if (qz.ans.indexOf(i) >= 0) b.classList.add('right');
+      else if (qSel.indexOf(i) >= 0) b.classList.add('wrong');
+      b.classList.remove('sel');
+      if (qz.onote && qz.onote[String(i)]) {
+        var em = document.createElement('em'); em.className = 'q-onote';
+        em.textContent = (qz.traps.indexOf(i) >= 0 ? '⚠ 陷阱：' : '') + qz.onote[String(i)];
+        b.appendChild(em);
+      }
+    });
+    var p = cardOf(ref);
+    if (ok) {
+      qRight++;
+      if (p) markKnown(p);
+      dropWrong(ref);
+    } else {
+      qWrong++;
+      if (p) markWeak(p);
+      addWrong(ref, qSel);
+      qQueue.push(ref);
+    }
+    save(); renderProgress(); applyFilter();
+    $('qVerdict').textContent = ok ? '✓ 答对了' : '✗ 答错了 · 已排到本轮最后，再做一次';
+    $('qVerdict').className = 'q-verdict ' + (ok ? 'ok' : 'no');
+    $('qWhy').innerHTML = '<h4>解析</h4>' + (qz.why || '');
+    $('qRes').hidden = false; $('qSubmit').hidden = true; $('qCtl').hidden = false;
+    $('qScore').textContent = '对 ' + qRight + ' · 错 ' + qWrong;
+    try { $('qcard').scrollTop = Math.max(0, $('qRes').offsetTop - 12); } catch(e){}
+  }
+  function finishQuiz(){
+    $('qcard').style.display = 'none'; $('qCtl').hidden = true; $('qDone').hidden = false; $('qMeter').style.width = '100%';
+    var done = 0, weak = 0; ALL().forEach(function(p){ var r = rec(p); if (r && r.lv > 0) done++; if (r && r.weak) weak++; });
+    $('qDoneMsg').textContent = '本轮：答对 ' + qRight + ' · 答错 ' + qWrong + '。' + (qRedo ? '错题本还剩 ' + wrongCount() + ' 题。' : '目前已掌握 ' + done + ' / ' + ALL().length + '，待加强 ' + weak + ' 张。');
+  }
+  $('qOpts').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.q-opt') : null;
+    if (!b || qJudged || b.disabled) return;
+    var i = +b.dataset.i; var ref = qQueue[qq]; var qz = Q(ref);
+    if (!qz) return;
+    if (qz.multi) {
+      var ix = qSel.indexOf(i);
+      if (ix >= 0) { qSel.splice(ix, 1); b.classList.remove('sel'); } else { qSel.push(i); b.classList.add('sel'); }
+      return;
+    }
+    qSel = [i]; b.classList.add('sel'); judgeQuiz();
+  });
+  $('qSubmit').addEventListener('click', function(){ if (!qSel.length) return; judgeQuiz(); });
+  $('qNext').addEventListener('click', function(){ qq++; showQuiz(); });
+  $('qExit').addEventListener('click', function(){ setMode('read'); });
+  $('qAll').addEventListener('click', function(){ setMode('read'); });
+  $('qRestart').addEventListener('click', function(){ startQuiz(false); });
+  $('qShuffle').addEventListener('click', function(){ startQuiz(true); });
+  document.addEventListener('keydown', function(e){
+    if (mode !== 'quiz') return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'Escape') { setMode('read'); return; }
+    if (!qQueue.length || qq >= qQueue.length) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (qJudged) { $('qNext').click(); }
+      else if (qSel.length && !$('qSubmit').hidden) { judgeQuiz(); }
+      return;
+    }
+    if (qJudged) return;
+    var n = e.key.toUpperCase();
+    var idx = -1;
+    if (n >= 'A' && n <= 'Z') idx = n.charCodeAt(0) - 65;
+    else if (e.key >= '1' && e.key <= '9') idx = (+e.key) - 1;
+    if (idx >= 0 && idx < $('qOpts').children.length) { $('qOpts').children[idx].click(); }
+  });
+
+  // ===== 整卷模考（v3）=====
+  var ePick = 0, eExam = null, eRefs = [], eSel = [], eCur = 0, eTimer = null, eStartAt = 0, eLimited = false, eSubmitted = false;
+  function examList(){ return EXAMS[active] || []; }
+  function stopTimer(){ if (eTimer) { clearInterval(eTimer); eTimer = null; } }
+  function openExam(){
+    var list = examList();
+    if (!list.length) { setMode('read'); return; }
+    if (ePick >= list.length) ePick = 0;
+    eExam = list[ePick];
+    eRefs = eExam.refs.slice();
+    eSel = eRefs.map(function(){ return []; });
+    eCur = 0; eSubmitted = false;
+    stopTimer();
+    $('eIntro').hidden = false; $('eBody').hidden = true; $('eResult').hidden = true;
+    $('eMeter').style.width = '0%';
+    $('eClock').textContent = eExam.duration > 0 ? '限时 ' + eExam.duration + ' 分钟' : '不限时';
+    $('eClock').classList.remove('low');
+    $('eIndex').textContent = '模考';
+    $('eTitle').textContent = eExam.title;
+    $('eIntroTitle').textContent = eExam.title;
+    $('eIntroMeta').textContent = eExam.count + ' 题 · 满分 ' + fmtNum(eExam.total) + (eExam.duration > 0 ? ' · ' + eExam.duration + ' 分钟' : ' · 不限时');
+    $('eIntroNote').textContent = eExam.note || '交卷后自动判分并给出每题解析；答错与未答的题会收进错题本。';
+    if (list.length > 1) {
+      $('eSelWrap').hidden = false;
+      var h = '';
+      list.forEach(function(ex, i){ h += '<option value="' + i + '"' + (i === ePick ? ' selected' : '') + '>' + esc(ex.title) + '</option>'; });
+      $('eSel').innerHTML = h;
+    } else {
+      $('eSelWrap').hidden = true;
+    }
+  }
+  function startExam(){
+    eSel = eRefs.map(function(){ return []; });
+    eCur = 0; eSubmitted = false;
+    eLimited = eExam.duration > 0;
+    eStartAt = Date.now();
+    $('eIntro').hidden = true; $('eResult').hidden = true; $('eBody').hidden = false;
+    buildSheet(); showExamQ();
+    stopTimer(); eTimer = setInterval(tickExam, 500);
+    tickExam();
+  }
+  function tickExam(){
+    var sec = Math.floor((Date.now() - eStartAt) / 1000);
+    if (eLimited) {
+      var left = eExam.duration * 60 - sec;
+      $('eClock').textContent = '剩余 ' + fmtSec(left);
+      $('eClock').classList.toggle('low', left <= 60);
+      if (left <= 0) { stopTimer(); submitExam(); }
+    } else {
+      $('eClock').textContent = '用时 ' + fmtSec(sec);
+    }
+  }
+  function buildSheet(){
+    var h = '';
+    eRefs.forEach(function(ref, i){ h += '<button type="button" data-i="' + i + '">' + (i + 1) + '</button>'; });
+    $('eSheet').innerHTML = h;
+  }
+  function refreshSheet(){
+    Array.prototype.forEach.call($('eSheet').children, function(b, i){
+      b.classList.toggle('on', i === eCur);
+      b.classList.toggle('ans', !!(eSel[i] && eSel[i].length));
+    });
+    var un = 0; eSel.forEach(function(a){ if (!a.length) un++; });
+    $('eSubmit').textContent = un ? '交卷（未答 ' + un + '）' : '交卷';
+  }
+  function showExamQ(){
+    var ref = eRefs[eCur], qz = Q(ref);
+    if (!qz) { eCur++; if (eCur < eRefs.length) showExamQ(); return; }
+    $('eIndex').textContent = (eCur + 1) + ' / ' + eRefs.length;
+    $('eTag').textContent = '第 ' + (eCur + 1) + ' 题' + (qz.multi ? ' · 多选' : ' · 单选');
+    $('eKp').textContent = '考点：' + (qz.kp || '') + ' · ' + fmtNum(qz.score || 1) + ' 分';
+    $('eStem').innerHTML = qz.q;
+    var oh = '', sel = eSel[eCur] || [];
+    qz.opts.forEach(function(o, i){
+      oh += '<button type="button" class="q-opt' + (sel.indexOf(i) >= 0 ? ' sel' : '') + '" data-i="' + i + '"><i>' + String.fromCharCode(65 + i) + '</i><span>' + o + '</span></button>';
+    });
+    $('eOpts').innerHTML = oh;
+    $('eCard').scrollTop = 0;
+    $('ePrev').disabled = eCur === 0;
+    $('eNext').disabled = eCur === eRefs.length - 1;
+    $('eMeter').style.width = Math.round(eCur / eRefs.length * 100) + '%';
+    refreshSheet();
+  }
+  function examOK(arr, qz){
+    var sel = (arr || []).slice().sort(function(a, b){ return a - b; });
+    return sel.length === qz.ans.length && sel.every(function(x){ return qz.ans.indexOf(x) >= 0; });
+  }
+  function submitExam(){
+    if (eSubmitted) return;
+    eSubmitted = true; stopTimer();
+    var sec = Math.floor((Date.now() - eStartAt) / 1000);
+    var got = 0, total = 0, nOk = 0, nNo = 0, nNa = 0, rows = '';
+    eRefs.forEach(function(ref, i){
+      var qz = Q(ref), sel = eSel[i] || [];
+      total += qz.score || 1;
+      var ok = examOK(sel, qz), na = !sel.length;
+      if (ok) { got += qz.score || 1; nOk++; dropWrong(ref); }
+      else { if (na) nNa++; else nNo++; addWrong(ref, sel); }
+      rows += '<details class="er-item" data-i="' + i + '"><summary>' +
+        '<span class="er-badge ' + (ok ? 'er-ok' : (na ? 'er-na' : 'er-no')) + '">' + (ok ? '✓ 对' : (na ? '未答' : '✗ 错')) + '</span>' +
+        '<span class="er-kp">' + (i + 1) + '. ' + esc(qz.kp || '') + '</span>' +
+        '<span class="er-ans">' + (ok ? '得 ' + fmtNum(qz.score) + ' 分' : '0 分') + '</span></summary>' +
+        '<div class="er-bd"><div class="qstem">' + qz.q + '</div>' +
+        '<div class="wb-opts">' + qz.opts.map(function(o, j){ return '<div class="wb-opt' + (qz.ans.indexOf(j) >= 0 ? ' right' : '') + '"><i>' + String.fromCharCode(65 + j) + '</i><span>' + o + '</span></div>'; }).join('') + '</div>' +
+        '<div class="wb-line"><b>你的答案</b> <span class="' + (ok ? 'right-an' : 'wrong-an') + '">' + (na ? '未作答' : letters(sel)) + '</span>　<b>正确答案</b> <span class="right-an">' + letters(qz.ans) + '</span></div>' +
+        '<div class="qwhy"><h4>解析</h4>' + (qz.why || '') + '</div></div></details>';
+    });
+    $('eBody').hidden = true;
+    $('eResult').hidden = false;
+    $('eMeter').style.width = '100%';
+    $('eClock').textContent = '用时 ' + fmtSec(sec);
+    $('eClock').classList.remove('low');
+    $('eIndex').textContent = '成绩';
+    $('erScore').innerHTML = fmtNum(got) + '<small>/ ' + fmtNum(total) + ' 分</small>';
+    $('erMeta').textContent = '对 ' + nOk + ' · 错 ' + nNo + ' · 未答 ' + nNa + ' · 用时 ' + fmtSec(sec) + (eLimited ? ' / ' + eExam.duration + ' 分钟' : '');
+    $('erList').innerHTML = rows;
+    $('erRedoWrong').hidden = (nOk === eRefs.length);
+    $('erAgain').hidden = false;
+  }
+  function abandonExam(){
+    if (!eSubmitted && !$('eBody').hidden) {
+      var any = eSel.some(function(a){ return a && a.length; });
+      if (any && !window.confirm('还没交卷，退出将清空本次作答。确定退出？')) return;
+    }
+    stopTimer(); setMode('read');
+  }
+  $('eStart').addEventListener('click', startExam);
+  $('eExit').addEventListener('click', abandonExam);
+  $('eSel').addEventListener('change', function(){ ePick = +$('eSel').value || 0; openExam(); });
+  $('eOpts').addEventListener('click', function(e){
+    if (eSubmitted) return;
+    var b = e.target.closest ? e.target.closest('.q-opt') : null;
+    if (!b) return;
+    var i = +b.dataset.i, qz = Q(eRefs[eCur]), sel = eSel[eCur];
+    if (!qz) return;
+    if (qz.multi) {
+      var ix = sel.indexOf(i);
+      if (ix >= 0) sel.splice(ix, 1); else sel.push(i);
+    } else {
+      eSel[eCur] = [i];
+    }
+    Array.prototype.forEach.call($('eOpts').children, function(x, j){ x.classList.toggle('sel', eSel[eCur].indexOf(j) >= 0); });
+    refreshSheet();
+  });
+  $('eSheet').addEventListener('click', function(e){
+    if (eSubmitted) return;
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    eCur = +b.dataset.i; showExamQ();
+  });
+  $('ePrev').addEventListener('click', function(){ if (eCur > 0) { eCur--; showExamQ(); } });
+  $('eNext').addEventListener('click', function(){ if (eCur < eRefs.length - 1) { eCur++; showExamQ(); } });
+  $('eSubmit').addEventListener('click', submitExam);
+  $('erAgain').addEventListener('click', startExam);
+  $('erRedoWrong').addEventListener('click', function(){
+    var refs = [];
+    eRefs.forEach(function(ref, i){ if (!examOK(eSel[i] || [], Q(ref))) refs.push(ref); });
+    if (!refs.length) return;
+    setMode('quiz', refs);
+  });
+  $('erWrong').addEventListener('click', function(){ setMode('wrong'); });
+  $('erAll').addEventListener('click', function(){ setMode('read'); });
+
+  // ===== 错题本（v3）=====
+  function wrongItems(){
+    var w = wcur(), out = [];
+    Object.keys(w).forEach(function(ref){
+      var qz = Q(ref); if (!qz) return;
+      out.push({ ref: ref, rec: w[ref], qz: qz, kind: ref.slice(0, 4) === 'exam' ? 'exam' : 'quiz' });
+    });
+    out.sort(function(a, b){ return (b.rec.t || 0) - (a.rec.t || 0); });
+    return out;
+  }
+  function wrongCount(){ return wrongItems().length; }
+  function addWrong(ref, chosen){
+    if (!Q(ref)) return;
+    var w = wcur(), e = w[ref] || { n: 0, t: 0, last: [] };
+    e.n = (e.n || 0) + 1; e.t = Date.now(); e.last = (chosen || []).slice();
+    w[ref] = e; saveWrong();
+    if (mode === 'wrong') renderWrong();
+  }
+  function dropWrong(ref){
+    var w = wcur();
+    if (!w[ref]) return false;
+    delete w[ref]; saveWrong();
+    if (mode === 'wrong') renderWrong();
+    return true;
+  }
+  function renderWrong(){
+    var items = wrongItems(), list = $('wbList');
+    if (!list) return;
+    $('wbCount').textContent = '错题本 · ' + items.length + ' 题';
+    $('wbRedo').textContent = '重做错题（' + items.length + '）';
+    $('wbRedo').disabled = !items.length;
+    $('wbClear').disabled = !items.length;
+    $('wbEmpty').hidden = items.length > 0;
+    list.hidden = !items.length;
+    list.innerHTML = items.map(function(it){
+      var qz = it.qz;
+      var mine = (it.rec.last && it.rec.last.length) ? letters(it.rec.last) : '未作答';
+      return '<details class="wb-item" data-ref="' + it.ref + '">' +
+        '<summary><span class="wb-src">' + (it.kind === 'exam' ? '模考' : '练题') + '</span>' +
+        '<span class="wb-kp">' + esc(qz.kp || '') + '</span>' +
+        '<span class="wb-meta">错 ' + (it.rec.n || 1) + ' 次 · ' + fmtDate(it.rec.t) + '</span></summary>' +
+        '<div class="wb-bd">' +
+        '<div class="qstem">' + qz.q + '</div>' +
+        '<div class="wb-opts">' + qz.opts.map(function(o, i){ return '<div class="wb-opt' + (qz.ans.indexOf(i) >= 0 ? ' right' : '') + '"><i>' + String.fromCharCode(65 + i) + '</i><span>' + o + '</span></div>'; }).join('') + '</div>' +
+        '<div class="wb-line"><b>你的答案</b> <span class="wrong-an">' + mine + '</span>　<b>正确答案</b> <span class="right-an">' + letters(qz.ans) + '</span></div>' +
+        '<div class="qwhy"><h4>解析</h4>' + (qz.why || '') + '</div>' +
+        '<div class="wb-item-act"><button type="button" class="wb-del" data-ref="' + it.ref + '">已掌握，移出错题本</button></div>' +
+        '</div></details>';
+    }).join('');
+  }
+  function wrongExportObj(){
+    var m = subjMeta();
+    return {
+      subject: active, subjectName: m.name, exportedAt: new Date().toISOString(),
+      total: wrongCount(),
+      items: wrongItems().map(function(it){
+        var qz = it.qz;
+        return {
+          ref: it.ref, from: it.kind === 'exam' ? 'exam' : 'quiz', kp: qz.kp || '',
+          question: htmlToText(qz.q),
+          options: qz.opts.map(htmlToText),
+          answer: qz.ans.map(function(i){ return String.fromCharCode(65 + i); }),
+          myAnswer: (it.rec.last || []).map(function(i){ return String.fromCharCode(65 + i); }),
+          times: it.rec.n || 1, at: new Date(it.rec.t || Date.now()).toISOString(),
+          why: htmlToText(qz.why)
+        };
+      })
+    };
+  }
+  function wrongMarkdown(){
+    var m = subjMeta(), items = wrongItems(), out = [];
+    out.push('# ' + (m.name || '学习') + ' · 错题本（' + items.length + ' 题）');
+    out.push(''); out.push('> 导出于 ' + fmtDate(Date.now()) + ' · 我的答案 / 正确答案 / 解析');
+    items.forEach(function(it, i){
+      var qz = it.qz;
+      out.push(''); out.push('## ' + (i + 1) + '. ' + htmlToText(qz.kp || ('第 ' + (i + 1) + ' 题')));
+      out.push(''); out.push('- 来源：' + (it.kind === 'exam' ? '模考' : '练题') + ' · 错 ' + (it.rec.n || 1) + ' 次');
+      out.push(''); out.push(htmlToText(qz.q));
+      out.push(''); qz.opts.forEach(function(o, j){ out.push('- ' + String.fromCharCode(65 + j) + '. ' + htmlToText(o)); });
+      out.push(''); out.push('**我的答案**：' + ((it.rec.last && it.rec.last.length) ? letters(it.rec.last) : '未作答') + '　**正确答案**：' + letters(qz.ans));
+      out.push(''); out.push('**解析**：' + htmlToText(qz.why));
+    });
+    return out.join('\n') + '\n';
+  }
+  function dl(name, text, mime){
+    var blob = new Blob([text], { type: mime || 'application/octet-stream' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+  $('wbExport').addEventListener('click', function(){ dl('错题本-' + active + '.json', JSON.stringify(wrongExportObj(), null, 1), 'application/json'); });
+  $('wbMd').addEventListener('click', function(){ dl('错题本-' + active + '.md', wrongMarkdown(), 'text/markdown'); });
+  $('wbExit').addEventListener('click', function(){ setMode('read'); });
+  $('wbClear').addEventListener('click', function(){
+    if (!wrongCount()) return;
+    if (!confirm('清空当前学科的错题本？')) return;
+    wrongStore[active] = {}; saveWrong(); renderWrong();
+  });
+  $('wbRedo').addEventListener('click', function(){
+    var refs = wrongItems().map(function(it){ return it.ref; });
+    if (!refs.length) return;
+    setMode('quiz', refs);
+  });
+  $('wbList').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.wb-del') : null;
+    if (!b) return;
+    dropWrong(b.getAttribute('data-ref'));
+  });
+
+  // 学科切换
+  function setSubject(id){
+    if (!SUBJECTS.some(function(s){ return s.id === id; })) return;
+    active = id;
+    try { localStorage.setItem(AK, id); } catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll('.subject'), function(el){ el.classList.toggle('on', el.dataset.subject === id); });
+    var meta = subjMeta();
+    $('brandBadge').textContent = meta.badge;
+    $('brandName').innerHTML = esc(meta.name) + ' <small>复习</small>';
+    $('heroName').textContent = meta.name;
+    $('heroTag').textContent = meta.tagline || '';
+    document.title = meta.name + ' · 复习';
+    if (subjSel) subjSel.value = id;
+    if (fullMode(mode)) setMode('read');
+    ALL().forEach(function(p){ p.classList.remove('open'); applyFill(p); });
+    q.value = ''; onlyTodo.checked = false; onlyWeak.checked = false; document.body.classList.remove('no-result');
+    var chs = CHS(), n = ALL().length, qn = 0, exN = examList().length;
+    ALL().forEach(function(p){ if (p.dataset.quiz === '1') qn++; });
+    var lecN = subjEl().querySelectorAll('.lec').length;
+    if (segQuiz) segQuiz.hidden = qn === 0;
+    if (segExam) segExam.hidden = exN === 0;
+    if (segWrong) segWrong.hidden = !(qn || exN);
+    renderWrong();
+    var txt = n + ' 个必背考点，按 ' + chs.length + ' 章整理。';
+    if (lecN) txt += '另有 ' + lecN + ' 张讲解卡（定义 / 推导 / 例题），先看讲解再背。';
+    txt += qn ? '四种用法：背诵看全貌；遮挡自测盖住答案点一下核对；闪卡一张张过并按「没记住 / 模糊 / 记住了」评分；练题 ' + qn + ' 题，选完即判、解析紧跟，答错排到本轮最后重做。' : '三种用法：背诵看全貌；遮挡自测盖住答案点一下核对；闪卡一张张过并按「没记住 / 模糊 / 记住了」评分。';
+    if (exN) txt += '模考 ' + exN + ' 套：限时作答、交卷判分、错题自动进错题本。';
+    txt += '点卡片左侧圆点记「已掌握」。';
+    $('lede').textContent = txt;
+    buildNav(); renderProgress(); applyFilter();
+  }
+  if (subjSel) subjSel.addEventListener('change', function(){ setSubject(subjSel.value); window.scrollTo(0, 0); });
+
+  var topBtn = $('topBtn');
+  window.addEventListener('scroll', function(){ if (!fullMode(mode)) lstScroll = window.scrollY || 0; document.body.classList.toggle('scrolled', window.scrollY > 600); }, { passive: true });
+  topBtn.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  setSubject(active);
+  setMode('read');
+})();
+
+</script>
+</body>
+</html>
